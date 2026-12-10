@@ -81,6 +81,16 @@
   const manualPortas=document.getElementById('portas-manual');
   const textoManualPortas=document.getElementById('portas-texto-manual');
   const labelPortas=document.getElementById('portas-copy-label');
+  const periodoOutro=document.getElementById('portas-periodo-outro');
+  const opcoesPeriodo=Array.from(formPortas.querySelectorAll('input[name="periodo"]'));
+  let ultimoPeriodo=opcoesPeriodo.find(opcao=>opcao.checked).value;
+  periodoOutro.addEventListener('input',()=>{
+    if(periodoOutro.value.trim())opcoesPeriodo.forEach(opcao=>{opcao.checked=false;});
+    else opcoesPeriodo.find(opcao=>opcao.value===ultimoPeriodo).checked=true;
+  });
+  opcoesPeriodo.forEach(opcao=>opcao.addEventListener('change',()=>{
+    if(opcao.checked){ultimoPeriodo=opcao.value;periodoOutro.value='';limparMensagemPortas();}
+  }));
   function textoPortas(){
     const valor=id=>document.getElementById(id).value.trim();
     const escolha=nome=>formPortas.querySelector('input[name="'+nome+'"]:checked').value;
@@ -91,7 +101,7 @@
       '▶️ Ip a utilizar: '+valor('portas-ip'),
       '▶️ Fibra existente? -> '+escolha('fibra'),
       '▶️ Qual metragem da fibra: '+valor('portas-metragem'),
-      '▶️ Período e técnicos: '+escolha('periodo')
+      '▶️ Período e técnicos: '+(periodoOutro.value.trim()||escolha('periodo'))
     ].join('\n');
   }
   formPortas.addEventListener('submit',async event=>{
@@ -101,7 +111,7 @@
   });
   function limparMensagemPortas(){statusPortas.textContent='';labelPortas.textContent='Copiar portas';manualPortas.hidden=true;}
   formPortas.addEventListener('input',limparMensagemPortas);
-  formPortas.addEventListener('reset',()=>{limparMensagemPortas();textoManualPortas.value='';document.getElementById('portas-cpf').focus();});
+  formPortas.addEventListener('reset',()=>{ultimoPeriodo=opcoesPeriodo[0].value;limparMensagemPortas();textoManualPortas.value='';document.getElementById('portas-cpf').focus();});
 
   const tiposChecklist=['atendimento','portas'];
   function selecionarChecklist(tipo){

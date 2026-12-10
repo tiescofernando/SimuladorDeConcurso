@@ -7,10 +7,12 @@ const source = fs.readFileSync(path.join(__dirname, '../checklist/app.js'), 'utf
 function ambiente(storage = {}) {
   let copied = '', failCopy = false;
   const elements = {};
-  for (const id of ['atendimento','status','manual','texto-manual','copy-label','sinal','wan','lan','cliente','acesso','reclamacao','procedimento','dns-salvos','portas','portas-status','portas-manual','portas-texto-manual','portas-copy-label','portas-cpf','portas-cto','portas-porta','portas-ip','portas-metragem','tab-atendimento','tab-portas','painel-atendimento','painel-portas','checklist-titulo']) {
+  for (const id of ['atendimento','status','manual','texto-manual','copy-label','sinal','wan','lan','cliente','acesso','reclamacao','procedimento','dns-salvos','portas','portas-status','portas-manual','portas-texto-manual','portas-copy-label','portas-cpf','portas-cto','portas-porta','portas-ip','portas-metragem','portas-periodo-outro','tab-atendimento','tab-portas','painel-atendimento','painel-portas','checklist-titulo']) {
     elements[id] = { value:'', textContent:'', hidden:true, selectionStart:0, selectionEnd:0, listeners:{}, attributes:{}, children:[], setAttribute(key,value){this.attributes[key]=value;}, replaceChildren(...items){this.children=items;}, addEventListener(name,fn){this.listeners[name]=fn;}, setSelectionRange(a,b){this.selectionStart=a;this.selectionEnd=b;}, focus(){}, select(){} };
   }
   const choices={reserva:'Sim',fibra:'Sim',periodo:'2Hrs 1Tec'};
+  const periodos=['2Hrs 1Tec','2hr 2Tec','1/2P 2Tec'].map(value=>({value,listeners:{},addEventListener(name,fn){this.listeners[name]=fn;},get checked(){return choices.periodo===value;},set checked(checked){if(checked)choices.periodo=value;else if(choices.periodo===value)choices.periodo=null;}}));
+  elements.portas.querySelectorAll=()=>periodos;
   elements.portas.querySelector=selector=>({value:choices[selector.match(/name="([^"]+)"/)[1]]});
   elements.acesso.value = 'Sim';
   const context = { document:{getElementById:id=>elements[id],createElement:()=>({value:'',style:{},setAttribute(){},focus(){},select(){},remove(){}}),body:{appendChild(){}},execCommand:()=>false}, localStorage:{getItem:key=>storage[key]||null,setItem:(key,value)=>{storage[key]=value;}}, navigator:{clipboard:{writeText:async value=>{if(failCopy)throw Error('Clipboard indisponível');copied=value;}}}, window:{isSecureContext:true} };
@@ -89,6 +91,21 @@ test('trocar de checklist preserva campos e permite navegar pelas abas com o tec
   e['tab-portas'].listeners.keydown({key:'ArrowLeft',preventDefault(){}});
   assert.equal(e['painel-atendimento'].hidden,false);assert.equal(e['painel-portas'].hidden,true);
   assert.equal(e.cliente.value,'Teste');assert.equal(e['portas-cto'].value,'CTO 12');
+});
+
+test('período personalizado é copiado e alterna corretamente com as opções prontas', async () => {
+  const app=ambiente(),e=app.elements;
+  app.input('portas-periodo-outro',' 3Hrs 1Tec ');
+  assert.equal(app.choices.periodo,null);
+  await e.portas.listeners.submit({preventDefault(){}});
+  assert.ok(app.copied().endsWith('▶️ Período e técnicos: 3Hrs 1Tec'));
+  app.input('portas-periodo-outro','');
+  assert.equal(app.choices.periodo,'2Hrs 1Tec');
+  app.input('portas-periodo-outro','4Hrs 2Tec');
+  const segundaOpcao=e.portas.querySelectorAll()[1];segundaOpcao.checked=true;segundaOpcao.listeners.change();
+  assert.equal(e['portas-periodo-outro'].value,'');
+  await e.portas.listeners.submit({preventDefault(){}});
+  assert.ok(app.copied().endsWith('▶️ Período e técnicos: 2hr 2Tec'));
 });
 
 test('portas oferece cópia manual se o navegador recusar a área de transferência', async () => {
