@@ -98,7 +98,7 @@
       '▶️ Reserva realizada? '+escolha('reserva'),
       '▶️ CPF: '+valor('portas-cpf'),
       '▶️ Qual cto e porta utilizar: Cto -> '+valor('portas-cto')+'  Porta: '+valor('portas-porta'),
-      '▶️ Ip a utilizar: '+valor('portas-ip'),
+      '▶️ IP reservado: '+valor('portas-ip'),
       '▶️ Fibra existente? -> '+escolha('fibra'),
       '▶️ Qual metragem da fibra: '+valor('portas-metragem'),
       '▶️ Período e técnicos: '+(periodoOutro.value.trim()||escolha('periodo'))

@@ -62,7 +62,7 @@ test('portas copia todas as informações no formato solicitado sem persistir CP
     '▶️ Reserva realizada? Sim',
     '▶️ CPF: 123.456.789-00',
     '▶️ Qual cto e porta utilizar: Cto -> CTO 12  Porta: 8',
-    '▶️ Ip a utilizar: 192.0.2.10',
+    '▶️ IP reservado: 192.0.2.10',
     '▶️ Fibra existente? -> Sim',
     '▶️ Qual metragem da fibra: 100 metros',
     '▶️ Período e técnicos: 2Hrs 1Tec'
