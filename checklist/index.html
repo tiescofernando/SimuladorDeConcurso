@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Preencha e copie seu checklist de atendimento.">
+  <meta name="description" content="Preencha e copie seus checklists de atendimento e de portas.">
   <title>Checklist de atendimento</title>
   <style>
     :root{color-scheme:dark;font-family:Inter,"Segoe UI",Arial,sans-serif;color:#eaf0fa;background:#0e1420;font-synthesis:none}
@@ -23,6 +23,10 @@
     button:focus-visible{outline:2px solid #c8d4ff;outline-offset:4px}.status{font-size:.9rem;line-height:1.4;min-height:1.4em;color:#a6e9c0;margin:12px 0 0}
     .manual{margin-top:12px}.manual p{font-size:.9rem;color:#e7c58e}.manual textarea{min-height:220px}
     .dns-note{font-size:.85rem;line-height:1.4;color:#aab6ca;margin:-6px 0 18px}
+    .intro{margin-bottom:18px}.tabs{display:flex;gap:6px;padding:5px;margin-bottom:22px;border:1px solid #2b364a;border-radius:10px;background:#101724}
+    .tab{flex:1;border:0;border-radius:6px;background:transparent;color:#aab6ca;font-size:.95rem;font-weight:600;padding:11px 12px;cursor:pointer}.tab:hover{color:#eaf0fa;background:#1e293d}.tab[aria-selected=true]{background:#293959;color:#e0e8ff}
+    .choices{border:0;padding:0;margin:0 0 20px;min-width:0}.choices legend{font-size:.9rem;font-weight:550;color:#dce5f4;margin-bottom:10px;padding:0}.choice-row{display:flex;flex-wrap:wrap;gap:9px}
+    .choice{display:flex;align-items:center;gap:8px;padding:10px 13px;border:1px solid #364257;border-radius:8px;cursor:pointer;background:#101724;font-size:.95rem}.choice input{width:17px;height:17px;margin:0;padding:0;border:0;accent-color:#9bb2ff;box-shadow:none;flex:none}.choice:has(input:checked){border-color:#9bb2ff;background:#24324c}.choice:has(input:focus-visible){outline:2px solid #c8d4ff;outline-offset:3px}
     [hidden]{display:none!important}@media(max-width:520px){body{padding:26px 14px}form{padding:20px 16px;border-radius:12px}.grid{grid-template-columns:1fr;gap:18px}.intro{margin-bottom:20px}.actions{gap:8px}.copy{padding:13px 12px}}
     @media(prefers-reduced-motion:reduce){*{transition:none!important}}
   </style>
@@ -30,8 +34,13 @@
 <body>
 <main>
   <div class="tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M8 10l2 2 5-5M9 16h6"/></svg>Suporte técnico</div>
-  <h1>Checklist de atendimento</h1>
+  <h1 id="checklist-titulo">Checklist de atendimento</h1>
   <p class="intro">Preencha os campos e copie o texto pronto.</p>
+  <div class="tabs" role="tablist" aria-label="Tipo de checklist">
+    <button type="button" class="tab" id="tab-atendimento" role="tab" aria-selected="true" aria-controls="painel-atendimento" tabindex="0">Atendimento</button>
+    <button type="button" class="tab" id="tab-portas" role="tab" aria-selected="false" aria-controls="painel-portas" tabindex="-1">Portas</button>
+  </div>
+  <section id="painel-atendimento" role="tabpanel" aria-labelledby="tab-atendimento">
   <form id="atendimento" autocomplete="off">
     <div class="field"><label for="cliente">Cliente</label><input id="cliente" name="cliente" type="text" placeholder="Nome ou código do cliente"></div>
     <div class="grid">
@@ -53,6 +62,37 @@
     <p class="status" id="status" role="status" aria-live="polite"></p>
     <div class="manual" id="manual" hidden><p>Não foi possível copiar automaticamente. Selecione e copie o texto abaixo.</p><textarea id="texto-manual" aria-label="Atendimento pronto para copiar" readonly></textarea></div>
   </form>
+  </section>
+  <section id="painel-portas" role="tabpanel" aria-labelledby="tab-portas" hidden>
+    <form id="portas" autocomplete="off">
+      <fieldset class="choices"><legend>Reserva realizada?</legend><div class="choice-row">
+        <label class="choice"><input type="radio" name="reserva" value="Sim" checked>Sim</label>
+        <label class="choice"><input type="radio" name="reserva" value="Não">Não</label>
+      </div></fieldset>
+      <div class="field"><label for="portas-cpf">CPF</label><input id="portas-cpf" name="cpf" type="text" inputmode="numeric" placeholder="000.000.000-00" maxlength="14"></div>
+      <div class="grid">
+        <div class="field"><label for="portas-cto">Qual CTO utilizar</label><input id="portas-cto" name="cto" type="text" placeholder="Identificação da CTO"></div>
+        <div class="field"><label for="portas-porta">Qual porta utilizar</label><input id="portas-porta" name="porta" type="text" inputmode="numeric" placeholder="Número da porta"></div>
+      </div>
+      <div class="field"><label for="portas-ip">IP a utilizar</label><input id="portas-ip" name="ip" type="text" placeholder="Informe o IP" spellcheck="false"></div>
+      <fieldset class="choices"><legend>Fibra existente?</legend><div class="choice-row">
+        <label class="choice"><input type="radio" name="fibra" value="Sim" checked>Sim</label>
+        <label class="choice"><input type="radio" name="fibra" value="Não">Não</label>
+      </div></fieldset>
+      <div class="field"><label for="portas-metragem">Qual metragem da fibra</label><input id="portas-metragem" name="metragem" type="text" inputmode="decimal" placeholder="Ex.: 100 metros"></div>
+      <fieldset class="choices"><legend>Período e técnicos</legend><div class="choice-row">
+        <label class="choice"><input type="radio" name="periodo" value="2Hrs 1Tec" checked>2Hrs 1Tec</label>
+        <label class="choice"><input type="radio" name="periodo" value="2hr 2Tec">2hr 2Tec</label>
+        <label class="choice"><input type="radio" name="periodo" value="1/2P 2Tec">1/2P 2Tec</label>
+      </div></fieldset>
+      <div class="actions">
+        <button class="copy" type="submit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h3"/></svg><span id="portas-copy-label">Copiar portas</span></button>
+        <button class="clear" type="reset">Limpar</button>
+      </div>
+      <p class="status" id="portas-status" role="status" aria-live="polite"></p>
+      <div class="manual" id="portas-manual" hidden><p>Não foi possível copiar automaticamente. Selecione e copie o texto abaixo.</p><textarea id="portas-texto-manual" aria-label="Checklist de portas pronto para copiar" readonly></textarea></div>
+    </form>
+  </section>
 </main>
 <script src="/checklist/app.js" defer></script>
 </body>

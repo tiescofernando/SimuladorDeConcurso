@@ -5,15 +5,17 @@ const path = require('node:path');
 const vm = require('node:vm');
 const source = fs.readFileSync(path.join(__dirname, '../checklist/app.js'), 'utf8');
 function ambiente(storage = {}) {
-  let copied = '';
+  let copied = '', failCopy = false;
   const elements = {};
-  for (const id of ['atendimento','status','manual','texto-manual','copy-label','sinal','wan','lan','cliente','acesso','reclamacao','procedimento','dns-salvos']) {
-    elements[id] = { value:'', textContent:'', hidden:true, selectionStart:0, selectionEnd:0, listeners:{}, children:[], replaceChildren(...items){this.children=items;}, addEventListener(name,fn){this.listeners[name]=fn;}, setSelectionRange(a,b){this.selectionStart=a;this.selectionEnd=b;}, focus(){}, select(){} };
+  for (const id of ['atendimento','status','manual','texto-manual','copy-label','sinal','wan','lan','cliente','acesso','reclamacao','procedimento','dns-salvos','portas','portas-status','portas-manual','portas-texto-manual','portas-copy-label','portas-cpf','portas-cto','portas-porta','portas-ip','portas-metragem','tab-atendimento','tab-portas','painel-atendimento','painel-portas','checklist-titulo']) {
+    elements[id] = { value:'', textContent:'', hidden:true, selectionStart:0, selectionEnd:0, listeners:{}, attributes:{}, children:[], setAttribute(key,value){this.attributes[key]=value;}, replaceChildren(...items){this.children=items;}, addEventListener(name,fn){this.listeners[name]=fn;}, setSelectionRange(a,b){this.selectionStart=a;this.selectionEnd=b;}, focus(){}, select(){} };
   }
+  const choices={reserva:'Sim',fibra:'Sim',periodo:'2Hrs 1Tec'};
+  elements.portas.querySelector=selector=>({value:choices[selector.match(/name="([^"]+)"/)[1]]});
   elements.acesso.value = 'Sim';
-  const context = { document:{getElementById:id=>elements[id],createElement:()=>({value:''})}, localStorage:{getItem:key=>storage[key]||null,setItem:(key,value)=>{storage[key]=value;}}, navigator:{clipboard:{writeText:async value=>{copied=value;}}}, window:{isSecureContext:true} };
+  const context = { document:{getElementById:id=>elements[id],createElement:()=>({value:'',style:{},setAttribute(){},focus(){},select(){},remove(){}}),body:{appendChild(){}},execCommand:()=>false}, localStorage:{getItem:key=>storage[key]||null,setItem:(key,value)=>{storage[key]=value;}}, navigator:{clipboard:{writeText:async value=>{if(failCopy)throw Error('Clipboard indisponível');copied=value;}}}, window:{isSecureContext:true} };
   vm.runInNewContext(source, context);
-  return { elements, copied:()=>copied, input(id,value){const el=elements[id];el.value=value;el.selectionStart=el.selectionEnd=value.length;el.listeners.input({isComposing:false});return el.value;} };
+  return { elements, choices, failCopy(){failCopy=true;}, copied:()=>copied, input(id,value){const el=elements[id];el.value=value;el.selectionStart=el.selectionEnd=value.length;if(el.listeners.input)el.listeners.input({isComposing:false});return el.value;} };
 }
 test('checklist usa script externo permitido pela política de segurança do site', () => {
   const html = fs.readFileSync(path.join(__dirname, '../checklist/index.html'), 'utf8');
@@ -48,4 +50,52 @@ test('DNS salvos são recarregados sem duplicatas e Limpar mantém o histórico'
   assert.deepEqual(JSON.parse(storage['checklist-atendimento.dns.v1']),['8.8.8.8']);
   const reload=ambiente(storage);
   assert.equal(reload.elements['dns-salvos'].children[0].value,'8.8.8.8');
+});
+
+test('portas copia todas as informações no formato solicitado sem persistir CPF ou IP', async () => {
+  const storage={},app=ambiente(storage),e=app.elements;
+  app.input('portas-cpf','123.456.789-00');app.input('portas-cto','CTO 12');app.input('portas-porta','8');app.input('portas-ip','192.0.2.10');app.input('portas-metragem','100 metros');
+  await e.portas.listeners.submit({preventDefault(){}});
+  assert.equal(app.copied(),[
+    '▶️ Reserva realizada? Sim',
+    '▶️ CPF: 123.456.789-00',
+    '▶️ Qual cto e porta utilizar: Cto -> CTO 12  Porta: 8',
+    '▶️ Ip a utilizar: 192.0.2.10',
+    '▶️ Fibra existente? -> Sim',
+    '▶️ Qual metragem da fibra: 100 metros',
+    '▶️ Período e técnicos: 2Hrs 1Tec'
+  ].join('\n'));
+  assert.equal(e['portas-status'].textContent,'Checklist de portas copiado!');
+  assert.deepEqual(storage,{});
+});
+
+test('portas aceita Não e as três opções de período e técnicos', async () => {
+  const app=ambiente();app.choices.fibra='Não';app.choices.reserva='Não';
+  for(const periodo of ['2Hrs 1Tec','2hr 2Tec','1/2P 2Tec']){
+    app.choices.periodo=periodo;
+    await app.elements.portas.listeners.submit({preventDefault(){}});
+    assert.ok(app.copied().includes('▶️ Reserva realizada? Não'));
+    assert.ok(app.copied().includes('▶️ Fibra existente? -> Não'));
+    assert.ok(app.copied().endsWith('▶️ Período e técnicos: '+periodo));
+  }
+});
+
+test('trocar de checklist preserva campos e permite navegar pelas abas com o teclado', () => {
+  const app=ambiente(),e=app.elements;
+  app.input('cliente','Teste');app.input('portas-cto','CTO 12');
+  e['tab-portas'].listeners.click();
+  assert.equal(e['painel-portas'].hidden,false);assert.equal(e['painel-atendimento'].hidden,true);
+  assert.equal(e['checklist-titulo'].textContent,'Checklist de portas');
+  e['tab-portas'].listeners.keydown({key:'ArrowLeft',preventDefault(){}});
+  assert.equal(e['painel-atendimento'].hidden,false);assert.equal(e['painel-portas'].hidden,true);
+  assert.equal(e.cliente.value,'Teste');assert.equal(e['portas-cto'].value,'CTO 12');
+});
+
+test('portas oferece cópia manual se o navegador recusar a área de transferência', async () => {
+  const app=ambiente(),e=app.elements;app.failCopy();app.input('portas-cto','CTO 12');
+  await e.portas.listeners.submit({preventDefault(){}});
+  assert.equal(e['portas-manual'].hidden,false);
+  assert.ok(e['portas-texto-manual'].value.includes('Cto -> CTO 12'));
+  assert.equal(e['portas-status'].textContent,'');
+  e.portas.listeners.reset();assert.equal(e['portas-manual'].hidden,true);
 });

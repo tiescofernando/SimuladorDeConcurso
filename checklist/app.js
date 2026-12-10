@@ -75,3 +75,53 @@
   });
   form.addEventListener('input',()=>{status.textContent='';copyLabel.textContent='Copiar atendimento';manual.hidden=true;});
   form.addEventListener('reset',()=>{lanEditada=false;dnsAnteriores=null;status.textContent='';copyLabel.textContent='Copiar atendimento';manual.hidden=true;output.value='';document.getElementById('cliente').focus();});
+
+  const formPortas=document.getElementById('portas');
+  const statusPortas=document.getElementById('portas-status');
+  const manualPortas=document.getElementById('portas-manual');
+  const textoManualPortas=document.getElementById('portas-texto-manual');
+  const labelPortas=document.getElementById('portas-copy-label');
+  function textoPortas(){
+    const valor=id=>document.getElementById(id).value.trim();
+    const escolha=nome=>formPortas.querySelector('input[name="'+nome+'"]:checked').value;
+    return [
+      '▶️ Reserva realizada? '+escolha('reserva'),
+      '▶️ CPF: '+valor('portas-cpf'),
+      '▶️ Qual cto e porta utilizar: Cto -> '+valor('portas-cto')+'  Porta: '+valor('portas-porta'),
+      '▶️ Ip a utilizar: '+valor('portas-ip'),
+      '▶️ Fibra existente? -> '+escolha('fibra'),
+      '▶️ Qual metragem da fibra: '+valor('portas-metragem'),
+      '▶️ Período e técnicos: '+escolha('periodo')
+    ].join('\n');
+  }
+  formPortas.addEventListener('submit',async event=>{
+    event.preventDefault();const texto=textoPortas();
+    if(await copiar(texto)){manualPortas.hidden=true;statusPortas.textContent='Checklist de portas copiado!';labelPortas.textContent='Copiado!';}
+    else{statusPortas.textContent='';manualPortas.hidden=false;textoManualPortas.value=texto;textoManualPortas.focus();textoManualPortas.select();}
+  });
+  function limparMensagemPortas(){statusPortas.textContent='';labelPortas.textContent='Copiar portas';manualPortas.hidden=true;}
+  formPortas.addEventListener('input',limparMensagemPortas);
+  formPortas.addEventListener('reset',()=>{limparMensagemPortas();textoManualPortas.value='';document.getElementById('portas-cpf').focus();});
+
+  const tiposChecklist=['atendimento','portas'];
+  function selecionarChecklist(tipo){
+    tiposChecklist.forEach(nome=>{
+      const ativo=nome===tipo;
+      const aba=document.getElementById('tab-'+nome);
+      aba.setAttribute('aria-selected',String(ativo));
+      aba.tabIndex=ativo?0:-1;
+      document.getElementById('painel-'+nome).hidden=!ativo;
+    });
+    const titulo=tipo==='portas'?'Checklist de portas':'Checklist de atendimento';
+    document.getElementById('checklist-titulo').textContent=titulo;document.title=titulo;
+  }
+  tiposChecklist.forEach((tipo,index)=>{
+    const aba=document.getElementById('tab-'+tipo);
+    aba.addEventListener('click',()=>selecionarChecklist(tipo));
+    aba.addEventListener('keydown',event=>{
+      if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
+      event.preventDefault();
+      const proximo=event.key==='Home'?0:event.key==='End'?tiposChecklist.length-1:(index+(event.key==='ArrowRight'?1:-1)+tiposChecklist.length)%tiposChecklist.length;
+      selecionarChecklist(tiposChecklist[proximo]);document.getElementById('tab-'+tiposChecklist[proximo]).focus();
+    });
+  });
