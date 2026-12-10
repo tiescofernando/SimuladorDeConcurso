@@ -11,10 +11,11 @@ const server = http.createServer((req, res) => {
   catch (_) { res.writeHead(400); return res.end('Endereço inválido.'); }
   const admin = /^\/admin(?:\/|$)/.test(pathname);
   if (pathname === '/' || pathname === '/index.html' || admin) pathname = '/index.html';
-  else if (!/^\/(?:assets|data|pdfs)\//.test(pathname)) { res.writeHead(404); return res.end(); }
+  else if (pathname === '/checklist' || pathname === '/checklist/') pathname = '/checklist/index.html';
+  else if (!/^\/(?:assets|data|pdfs|checklist)\//.test(pathname)) { res.writeHead(404); return res.end(); }
   const file = path.resolve(root, '.' + pathname);
   const relative = path.relative(root, file).split(path.sep).join('/');
-  if (!file.startsWith(root + path.sep) || (relative !== 'index.html' && !/^(?:assets|data|pdfs)\//.test(relative)) || !fs.existsSync(file) || !fs.statSync(file).isFile()) { res.writeHead(404); return res.end(); }
+  if (!file.startsWith(root + path.sep) || (relative !== 'index.html' && !/^(?:assets|data|pdfs|checklist)\//.test(relative)) || !fs.existsSync(file) || !fs.statSync(file).isFile()) { res.writeHead(404); return res.end(); }
   for (const header of config.headers[0].headers) {
     res.setHeader(header.key, header.key === 'Content-Security-Policy' ? header.value.replace('; upgrade-insecure-requests', '') : header.value);
   }
