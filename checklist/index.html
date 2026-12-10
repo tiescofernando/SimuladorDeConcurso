@@ -28,6 +28,7 @@
     .choices{border:0;padding:0;margin:0 0 20px;min-width:0}.choices legend{font-size:.9rem;font-weight:550;color:#dce5f4;margin-bottom:10px;padding:0}.choice-row{display:flex;flex-wrap:wrap;gap:9px}
     .choice{display:flex;align-items:center;gap:8px;padding:10px 13px;border:1px solid #364257;border-radius:8px;cursor:pointer;background:#101724;font-size:.95rem}.choice input{width:17px;height:17px;margin:0;padding:0;border:0;accent-color:#9bb2ff;box-shadow:none;flex:none}.choice:has(input:checked){border-color:#9bb2ff;background:#24324c}.choice:has(input:focus-visible){outline:2px solid #c8d4ff;outline-offset:3px}
     .choice-row .periodo-custom{flex:1 1 150px;width:auto;min-width:130px}
+    .unit-input{position:relative}.unit-input input{padding-right:82px}.unit-input .unit{position:absolute;right:13px;top:50%;transform:translateY(-50%);color:#b9c7dd;pointer-events:none;font-size:.95rem}
     [hidden]{display:none!important}@media(max-width:520px){body{padding:26px 14px}form{padding:20px 16px;border-radius:12px}.grid{grid-template-columns:1fr;gap:18px}.intro{margin-bottom:20px}.actions{gap:8px}.copy{padding:13px 12px}}
     @media(prefers-reduced-motion:reduce){*{transition:none!important}}
   </style>
@@ -70,17 +71,17 @@
         <label class="choice"><input type="radio" name="reserva" value="Sim" checked>Sim</label>
         <label class="choice"><input type="radio" name="reserva" value="Não">Não</label>
       </div></fieldset>
-      <div class="field"><label for="portas-cpf">CPF</label><input id="portas-cpf" name="cpf" type="text" inputmode="numeric" placeholder="000.000.000-00" maxlength="14"></div>
+      <div class="field"><label for="portas-cpf">CPF</label><input id="portas-cpf" name="cpf" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="Somente números"></div>
       <div class="grid">
-        <div class="field"><label for="portas-cto">Qual CTO utilizar</label><input id="portas-cto" name="cto" type="text" placeholder="Identificação da CTO"></div>
-        <div class="field"><label for="portas-porta">Qual porta utilizar</label><input id="portas-porta" name="porta" type="text" inputmode="numeric" placeholder="Número da porta"></div>
+        <div class="field"><label for="portas-cto">Qual CTO utilizar</label><input id="portas-cto" name="cto" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="Número da CTO"></div>
+        <div class="field"><label for="portas-porta">Qual porta utilizar</label><input id="portas-porta" name="porta" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="Número da porta"></div>
       </div>
-      <div class="field"><label for="portas-ip">IP reservado</label><input id="portas-ip" name="ip" type="text" placeholder="Informe o IP reservado" spellcheck="false"></div>
+      <div class="field"><label for="portas-ip">IP reservado</label><input id="portas-ip" name="ip" type="text" inputmode="decimal" pattern="[0-9.]*" placeholder="Informe o IP reservado" spellcheck="false"></div>
       <fieldset class="choices"><legend>Fibra existente?</legend><div class="choice-row">
         <label class="choice"><input type="radio" name="fibra" value="Sim" checked>Sim</label>
         <label class="choice"><input type="radio" name="fibra" value="Não">Não</label>
       </div></fieldset>
-      <div class="field"><label for="portas-metragem">Qual metragem da fibra</label><input id="portas-metragem" name="metragem" type="text" inputmode="decimal" placeholder="Ex.: 100 metros"></div>
+      <div class="field"><label for="portas-metragem">Qual metragem da fibra</label><div class="unit-input"><input id="portas-metragem" name="metragem" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="0" aria-describedby="portas-unidade"><span class="unit" id="portas-unidade">Metros</span></div></div>
       <fieldset class="choices"><legend>Período e técnicos</legend><div class="choice-row">
         <label class="choice"><input type="radio" name="periodo" value="2Hrs 1Tec" checked>2Hrs 1Tec</label>
         <label class="choice"><input type="radio" name="periodo" value="2hr 2Tec">2hr 2Tec</label>

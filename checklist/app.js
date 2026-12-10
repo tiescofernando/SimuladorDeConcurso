@@ -81,6 +81,25 @@
   const manualPortas=document.getElementById('portas-manual');
   const textoManualPortas=document.getElementById('portas-texto-manual');
   const labelPortas=document.getElementById('portas-copy-label');
+  const camposNumericosPortas=['portas-cpf','portas-cto','portas-porta','portas-ip','portas-metragem'];
+  function normalizarNumeroPortas(id){
+    const campo=document.getElementById(id);
+    const antes=campo.value;
+    const invalidos=id==='portas-ip'?/[^0-9.]/g:/[^0-9]/g;
+    const inicio=campo.selectionStart,fim=campo.selectionEnd;
+    let depois=antes.replace(invalidos,'');
+    if(id==='portas-cpf')depois=depois.slice(0,11);
+    if(antes===depois)return;
+    campo.value=depois;
+    if(inicio!==null && fim!==null){
+      campo.setSelectionRange(Math.min(antes.slice(0,inicio).replace(invalidos,'').length,depois.length),Math.min(antes.slice(0,fim).replace(invalidos,'').length,depois.length));
+    }
+  }
+  camposNumericosPortas.forEach(id=>{
+    const campo=document.getElementById(id);
+    campo.addEventListener('input',event=>{if(!event.isComposing)normalizarNumeroPortas(id);});
+    campo.addEventListener('compositionend',()=>normalizarNumeroPortas(id));
+  });
   const periodoOutro=document.getElementById('portas-periodo-outro');
   const opcoesPeriodo=Array.from(formPortas.querySelectorAll('input[name="periodo"]'));
   let ultimoPeriodo=opcoesPeriodo.find(opcao=>opcao.checked).value;
@@ -92,6 +111,7 @@
     if(opcao.checked){ultimoPeriodo=opcao.value;periodoOutro.value='';limparMensagemPortas();}
   }));
   function textoPortas(){
+    camposNumericosPortas.forEach(normalizarNumeroPortas);
     const valor=id=>document.getElementById(id).value.trim();
     const escolha=nome=>formPortas.querySelector('input[name="'+nome+'"]:checked').value;
     return [
@@ -100,7 +120,7 @@
       '▶️ Qual cto e porta utilizar: Cto -> '+valor('portas-cto')+'  Porta: '+valor('portas-porta'),
       '▶️ IP reservado: '+valor('portas-ip'),
       '▶️ Fibra existente? -> '+escolha('fibra'),
-      '▶️ Qual metragem da fibra: '+valor('portas-metragem'),
+      '▶️ Qual metragem da fibra: '+(valor('portas-metragem')?valor('portas-metragem')+' Metros':''),
       '▶️ Período e técnicos: '+(periodoOutro.value.trim()||escolha('periodo'))
     ].join('\n');
   }

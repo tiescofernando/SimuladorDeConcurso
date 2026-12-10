@@ -60,11 +60,11 @@ test('portas copia todas as informações no formato solicitado sem persistir CP
   await e.portas.listeners.submit({preventDefault(){}});
   assert.equal(app.copied(),[
     '▶️ Reserva realizada? Sim',
-    '▶️ CPF: 123.456.789-00',
-    '▶️ Qual cto e porta utilizar: Cto -> CTO 12  Porta: 8',
+    '▶️ CPF: 12345678900',
+    '▶️ Qual cto e porta utilizar: Cto -> 12  Porta: 8',
     '▶️ IP reservado: 192.0.2.10',
     '▶️ Fibra existente? -> Sim',
-    '▶️ Qual metragem da fibra: 100 metros',
+    '▶️ Qual metragem da fibra: 100 Metros',
     '▶️ Período e técnicos: 2Hrs 1Tec'
   ].join('\n'));
   assert.equal(e['portas-status'].textContent,'Checklist de portas copiado!');
@@ -82,6 +82,25 @@ test('portas aceita Não e as três opções de período e técnicos', async () 
   }
 });
 
+test('campos de portas removem letras e símbolos, preservam pontos do IP e acrescentam Metros na cópia', async () => {
+  const app=ambiente(),e=app.elements;
+  for(const [id,entrada,esperado] of [
+    ['portas-cpf','abc123.456.789-00xyz99','12345678900'],
+    ['portas-cto','CTO 0012','0012'],
+    ['portas-porta','porta 2-abc','2'],
+    ['portas-ip','IP: 10.19.25.63 abc','10.19.25.63'],
+    ['portas-metragem','25 Metros','25']
+  ])assert.equal(app.input(id,entrada),esperado);
+  await e.portas.listeners.submit({preventDefault(){}});
+  assert.ok(app.copied().includes('▶️ Qual metragem da fibra: 25 Metros\n'));
+  e['portas-cto'].value='CTO 15';
+  await e.portas.listeners.submit({preventDefault(){}});
+  assert.ok(app.copied().includes('Cto -> 15'),'Normaliza também preenchimentos sem evento input');
+  app.input('portas-metragem','');
+  await e.portas.listeners.submit({preventDefault(){}});
+  assert.ok(app.copied().includes('▶️ Qual metragem da fibra: \n'));
+});
+
 test('trocar de checklist preserva campos e permite navegar pelas abas com o teclado', () => {
   const app=ambiente(),e=app.elements;
   app.input('cliente','Teste');app.input('portas-cto','CTO 12');
@@ -90,7 +109,7 @@ test('trocar de checklist preserva campos e permite navegar pelas abas com o tec
   assert.equal(e['checklist-titulo'].textContent,'Checklist de portas');
   e['tab-portas'].listeners.keydown({key:'ArrowLeft',preventDefault(){}});
   assert.equal(e['painel-atendimento'].hidden,false);assert.equal(e['painel-portas'].hidden,true);
-  assert.equal(e.cliente.value,'Teste');assert.equal(e['portas-cto'].value,'CTO 12');
+  assert.equal(e.cliente.value,'Teste');assert.equal(e['portas-cto'].value,'12');
 });
 
 test('período personalizado é copiado e alterna corretamente com as opções prontas', async () => {
@@ -112,7 +131,7 @@ test('portas oferece cópia manual se o navegador recusar a área de transferên
   const app=ambiente(),e=app.elements;app.failCopy();app.input('portas-cto','CTO 12');
   await e.portas.listeners.submit({preventDefault(){}});
   assert.equal(e['portas-manual'].hidden,false);
-  assert.ok(e['portas-texto-manual'].value.includes('Cto -> CTO 12'));
+  assert.ok(e['portas-texto-manual'].value.includes('Cto -> 12'));
   assert.equal(e['portas-status'].textContent,'');
   e.portas.listeners.reset();assert.equal(e['portas-manual'].hidden,true);
 });
