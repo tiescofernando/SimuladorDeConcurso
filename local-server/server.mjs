@@ -7,13 +7,15 @@ import {AdaptadorZte} from './adaptador.mjs';
 import {verificarAcesso,coletarTela,encerrarNavegador} from './inspecao.mjs';
 
 const pasta=path.dirname(fileURLToPath(import.meta.url));
-const porta=8791;
+const porta=Number(process.env.ZTE_PORT??8791);
+if(!Number.isInteger(porta)||porta<0||porta>65535)throw new Error('Porta local inválida.');
 let ocupado=false;
 const servidor=http.createServer(async(req,res)=>{
   res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');
   res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
   const host=req.headers.host;
-  if(!['127.0.0.1:8791','localhost:8791'].includes(host)){res.writeHead(403);return res.end();}
+  const portaAtiva=servidor.address().port;
+  if(![`127.0.0.1:${portaAtiva}`,`localhost:${portaAtiva}`].includes(host)){res.writeHead(403);return res.end();}
   const origem=req.headers.origin;
   const origemPermitida=origem===`http://${host}` || origem==='https://simuladordeconcurso.vercel.app';
   if(origem && origemPermitida){res.setHeader('Access-Control-Allow-Origin',origem);res.setHeader('Vary','Origin');}
@@ -33,9 +35,9 @@ const servidor=http.createServer(async(req,res)=>{
     let corpo='';for await(const parte of req){corpo+=parte;if(Buffer.byteLength(corpo)>8192){res.writeHead(413);return res.end();}}
     let dados;try{dados=JSON.parse(corpo);}catch{throw new ErroConfiguracao('Dados inválidos.');}
     res.setHeader('Content-Type','application/json; charset=utf-8');
-    if(url.pathname==='/api/status')return res.end(JSON.stringify({aplicativo:'zte-ipv6-local',status:'conectado',versao:'1.2.0',mensagem:'Servidor conectado',detalhe:'Pronto para aplicar IPv6 pela rede deste computador.'}));
+    if(url.pathname==='/api/status')return res.end(JSON.stringify({aplicativo:'zte-ipv6-local',status:'conectado',versao:'1.3.0',mensagem:'Servidor conectado',detalhe:'Pronto para aplicar IPv6 pela rede deste computador, sempre na porta 8291.'}));
     if(url.pathname==='/api/plano'){
-      const plano=prepararPlano(dados);return res.end(JSON.stringify({modelo:plano.modelo,porta:8291,ipv6:{...plano.ipv6,redeGateway:plano.ipv6.mascaraGua,mascaraGua:128}}));
+      const plano=prepararPlano(dados);return res.end(JSON.stringify({modelos:plano.modelosPermitidos,porta:8291,ipv6:plano.ipv6,observacao:'H199A: GUA /64. O H198A V3.0.0C5_MUL fixa o GUA em /128.'}));
     }
     if(!['/api/acesso','/api/coletar','/api/aplicar'].includes(url.pathname)){res.writeHead(404);return res.end('{}');}
     if(ocupado){res.writeHead(409);return res.end(JSON.stringify({erro:'Aguarde a operação atual terminar.'}));}
@@ -51,6 +53,6 @@ const servidor=http.createServer(async(req,res)=>{
   }catch(erro){res.writeHead(erro instanceof ErroConfiguracao?400:500);res.end(JSON.stringify({erro:erro instanceof ErroConfiguracao?erro.message:'Não foi possível concluir a operação. Confira o navegador aberto e tente novamente.'}));}
 });
 servidor.on('error',erro=>{console.error(erro.code==='EADDRINUSE'?'A porta 8791 já está em uso. Feche a outra instância.':'Não foi possível iniciar a página local.');process.exitCode=1;});
-servidor.listen(porta,'127.0.0.1',()=>console.log('Abra http://127.0.0.1:8791/ neste computador.'));
+servidor.listen(porta,'127.0.0.1',()=>console.log(`Abra http://127.0.0.1:${servidor.address().port}/ neste computador.`));
 async function encerrar(){await encerrarNavegador();servidor.close(()=>process.exit(0));}
 process.on('SIGINT',encerrar);process.on('SIGTERM',encerrar);

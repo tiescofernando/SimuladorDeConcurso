@@ -42,7 +42,9 @@ export function prepararPlano(entrada) {
   if(!/^\d{1,20}$/.test(codigo))throw new ErroConfiguracao('Informe o código numérico do cliente.');
   if(isIP(ipCliente)!==4)throw new ErroConfiguracao('Informe o IPv4 do roteador, sem porta ou caminho.');
   const gua=lerCidr(entrada.ipv6,'IPv6 (GUA)');
-  const pd=lerCidr(entrada.prefixo,'Prefixo delegado (PD)');
+  let prefixo=typeof entrada.prefixo==='string'?entrada.prefixo.trim():entrada.prefixo;
+  if(typeof prefixo==='string' && /^(?:[a-f0-9]{1,4}:){3}[a-f0-9]{1,4}(?:\/64)?$/i.test(prefixo))prefixo=prefixo.replace(/\/64$/,'')+'::/64';
+  const pd=lerCidr(prefixo,'Prefixo delegado (PD)');
   if(gua.tamanho>126)throw new ErroConfiguracao('A regra de gateway ::1 exige uma rede IPv6 com máscara até /126.');
   if(pd.numero!==pd.rede)throw new ErroConfiguracao('Informe o endereço de rede do prefixo PD, com os bits de host zerados.');
   const gateway=formatarIpv6(gua.rede+1n);
@@ -79,5 +81,5 @@ export async function executarPlano(plano, adaptador) {
   if(!await adaptador.confereIpv6(parametros))throw new ErroConfiguracao('Não foi possível confirmar que o IPv6 foi salvo.');
   const depois=await adaptador.lerWan();
   if(JSON.stringify(antes.ipv4)!==JSON.stringify(depois.ipv4))throw new ErroConfiguracao('A configuração IPv4 mudou após a aplicação. Verifique o roteador.');
-  return {status:'configurado',mensagem:'IPV6 configurado com sucesso.'};
+  return {status:'configurado',mensagem:'IPV6 configurado com sucesso.',detalhe:`GUA /${parametros.mascaraGua} e PD /${parametros.mascaraPd} conferidos após salvar.`};
 }

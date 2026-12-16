@@ -2,20 +2,21 @@
 <html lang="pt-BR" data-api-base="http://127.0.0.1:8791">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Configurar IPv6 · Suporte técnico</title><link rel="stylesheet" href="/v6/style.css"></head>
 <body><main>
-<small>SUPORTE TÉCNICO · ZTE</small>
+<small>SUPORTE TÉCNICO · ZTE · PORTA 8291</small>
 <h1>Configurar IPv6</h1>
 <p>Preencha os dados do cliente e clique em Aplicar.</p>
-<form id="form">
+<form id="form" data-mascaras-fixas="64">
 <div class="grid">
 <label>Código do cliente<input name="codigo" inputmode="numeric" pattern="[0-9]+" maxlength="20" autocomplete="off" placeholder="Código do cliente" required></label>
 <label>IP do cliente<input name="ipCliente" inputmode="decimal" placeholder="10.0.0.10" autocomplete="off" required></label>
 </div>
-<label>IPv6 do cliente (GUA)<input name="ipv6" placeholder="Endereço IPv6 da WAN" autocomplete="off" spellcheck="false" required></label>
-<label>Prefixo delegado (PD)<input name="prefixo" placeholder="Prefixo completo, terminado em ::/64" autocomplete="off" spellcheck="false" required></label>
+<label>IPv6 do cliente (GUA)<span class="campo-sufixo"><input name="ipv6" placeholder="Endereço IPv6 da WAN" autocomplete="off" spellcheck="false" aria-describedby="ajuda-mascaras" required><span class="sufixo" aria-hidden="true">/64</span></span></label>
+<label>Prefixo delegado (PD)<span class="campo-sufixo"><input name="prefixo" placeholder="Ex.: 2804:32DC:ABCD:1234" autocomplete="off" spellcheck="false" aria-describedby="ajuda-mascaras" required><span class="sufixo" aria-hidden="true">::/64</span></span></label>
+<p id="ajuda-mascaras" class="ajuda">GUA /64 e prefixo ::/64 automáticos. No prefixo, digite somente os quatro primeiros blocos; colar o endereço completo também funciona.</p>
 <p class="ajuda">O gateway e os DNS são preenchidos automaticamente. Se já houver IPv6 ativo, a configuração será preservada.</p>
 <div class="acoes"><button id="aplicar" type="submit">Aplicar IPv6</button><button id="conferir" type="button" class="secundario">Conferir valores</button></div>
 <p id="status" role="status" aria-live="polite"></p><p id="detalhe"></p><pre id="plano" hidden></pre>
 </form>
 <div class="rodape"><p class="ajuda">Use neste computador com XAMPP, ligado à rede/VPN dos clientes. O serviço inicia automaticamente ao entrar no Windows.</p><button id="conectar" type="button" class="secundario">Verificar servidor</button></div>
-<p class="ajuda">Compatível com ZXHN H198A V3.0, firmware V3.0.0C5_MUL. Máscara WAN /128 fixa; rede do gateway /64. Código e senha não são salvos.</p>
+<p class="ajuda">H199A V9.1.0P2_MUL: GUA /64. H198A V3.0.0C5_MUL: GUA /128 fixo pelo firmware. Porta 8291 para todos. Código e senha não são salvos.</p>
 </main><script src="/v6/app.js" defer></script></body></html>

@@ -3,9 +3,9 @@ import {ErroConfiguracao} from './plano.mjs';
 import {verificarAcesso,paginaAtual} from './inspecao.mjs';
 
 const seletor=id=>'[id="'+id+'"]';
-// IDs observados no H198A V3.0, firmware V3.0.0C5_MUL.
+// IDs conferidos nos firmwares H198A V3.0.0C5_MUL e H199A V9.1.0P2_MUL.
 export class AdaptadorZte {
-  constructor(){this.pagina=null;this.indice=null;this.salvou=false;}
+  constructor(){this.pagina=null;this.indice=null;this.salvou=false;this.perfil=null;}
   campo(nome){return this.pagina.locator(seletor(nome+':'+this.indice));}
   async entrar(url,login){
     const codigo=login.senha.slice(5,-1);
@@ -18,7 +18,9 @@ export class AdaptadorZte {
   async validarFirmware(){
     const titulo=await this.pagina.title();
     const texto=await this.pagina.locator('body').innerText();
-    if(!/^ZXHN H198A V3\.0$/.test(titulo.trim()) || !texto.includes('V3.0.0C5_MUL'))throw new ErroConfiguracao('Firmware ainda não validado para aplicação automática. Use Verificar acesso e Coletar tela. Nenhuma alteração foi enviada.');
+    if(/^ZXHN H198A V3\.0$/.test(titulo.trim()) && texto.includes('V3.0.0C5_MUL'))this.perfil={modelo:'ZXHN H198A',mascaraGua:128,guaFixa:true};
+    else if(/^ZXHN H199A$/.test(titulo.trim()) && texto.includes('V9.1.0P2_MUL'))this.perfil={modelo:'ZXHN H199A',mascaraGua:64,guaFixa:false};
+    else throw new ErroConfiguracao('Firmware ainda não validado para aplicação automática. Nenhuma alteração foi enviada.');
   }
   async abrirWan(){
     await this.pagina.locator('#internet').click();
@@ -42,18 +44,23 @@ export class AdaptadorZte {
       return Array.from(root.querySelectorAll('input,select')).filter(e=>nomes.test(e.id)).map(e=>({id:e.id,valor:e.value,marcado:['radio','checkbox'].includes(e.type)?e.checked:undefined})).sort((a,b)=>a.id.localeCompare(b.id));
     });
     const ler=async nome=>await this.campo(nome).count()?this.campo(nome).evaluate(e=>e.value):'';
-    return {modelo:'ZXHN H198A',ipv6Ativo:versao==='Both'||versao==='IPv6',gua:await ler('Gua1'),pd:await ler('Pd'),ipv4};
+    return {modelo:this.perfil.modelo,ipv6Ativo:versao==='Both'||versao==='IPv6',gua:await ler('Gua1'),pd:await ler('Pd'),ipv4};
   }
   async ajustarPlano(p){
-    if(p.mascaraGua!==64)throw new ErroConfiguracao('Neste firmware informe GUA com a rede /64 para calcular o gateway; a máscara WAN fixa será /128.');
-    return {...p,mascaraGua:128};
+    if(p.mascaraGua!==64)throw new ErroConfiguracao('Informe o GUA com rede /64 para calcular o gateway.');
+    return {...p,mascaraGua:this.perfil.mascaraGua};
   }
   async preencherIpv6(p){
     await this.campo('IpMode').selectOption('Both');
     await this.campo('IPv6AcquireMode').selectOption('Manual');
     await this.campo('Gua1').waitFor({state:'visible'});
-    const mascara=await this.campo('Gua1PrefixLen').evaluate(e=>({valor:e.value,somenteLeitura:e.readOnly}));
-    if(!mascara.somenteLeitura || Number(mascara.valor)!==p.mascaraGua)throw new ErroConfiguracao('Máscara GUA diverge do firmware validado. Aplicação cancelada.');
+    const mascara=await this.campo('Gua1PrefixLen').evaluate(e=>({valor:e.value,somenteLeitura:e.readOnly,desabilitado:e.disabled}));
+    if(this.perfil.guaFixa){
+      if(!mascara.somenteLeitura || Number(mascara.valor)!==p.mascaraGua)throw new ErroConfiguracao('Máscara GUA diverge do firmware validado. Aplicação cancelada.');
+    }else{
+      if(mascara.somenteLeitura || mascara.desabilitado)throw new ErroConfiguracao('O campo GUA /64 não está editável como no firmware validado. Aplicação cancelada.');
+      await this.campo('Gua1PrefixLen').fill(String(p.mascaraGua));
+    }
     for(const [nome,valor] of Object.entries({Gua1:p.gua,Gateway6:p.gateway,Pd:p.pd,PdLen:String(p.mascaraPd),Dns1v6:p.dns[0],Dns2v6:p.dns[1],Dns3v6:p.dns[2]}))await this.campo(nome).fill(valor);
   }
   async confereIpv6(p){
@@ -79,6 +86,9 @@ export class AdaptadorZte {
     await this.abrirWan();
   }
   async cancelar(){
-    if(!this.salvou && this.pagina && this.indice!==null)await this.campo('Btn_cancel_internet').click().catch(()=>{});
+    if(!this.salvou && this.pagina && this.indice!==null){
+      await this.campo('Btn_cancel_internet').click().catch(()=>{});
+      await this.pagina.waitForLoadState('networkidle',{timeout:5000}).catch(()=>{});
+    }
   }
 }

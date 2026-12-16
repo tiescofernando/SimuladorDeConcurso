@@ -12,6 +12,11 @@ test('prepara gateway ::1 e DNS confirmados pelo operador',()=>{
 test('rejeita IP, máscaras e prefixos inválidos antes do acesso',()=>{
   for(const dados of [{ipCliente:'192.0.2.20/abc'},{ipv6:'::1'},{prefixo:'2804:32dc:c641:7356::2/64'},{ipv6:'2804:32dc:7000:1963::35/129'}])assert.throws(()=>prepararPlano({...entrada,...dados}));
 });
+test('completa prefixo de quatro blocos com ::/64, sem duplicar sufixo',()=>{
+  for(const prefixo of ['2804:32dc:c641:7356','2804:32dc:c641:7356/64','2804:32dc:c641:7356::/64']){
+    const p=prepararPlano({...entrada,prefixo});assert.equal(p.ipv6.pd,'2804:32dc:c641:7356::');assert.equal(p.ipv6.mascaraPd,64);assert.match(p.url,/:8291\/$/);
+  }
+});
 function adaptador({ativo=false,ipv4Alterado=false,confirmar=true}={}){
   let lidos=0,aplicou=false;
   return {get aplicou(){return aplicou;},async entrar(){},async lerWan(){lidos++;return {modelo:'ZXHN H199A',ipv6Ativo:ativo,gua:ativo?'2001:db8::2':'',pd:ativo?'2001:db8:1::':'',ipv4:{ip:ipv4Alterado && lidos>1?'192.0.2.99':'192.0.2.20'}};},async preencherIpv6(){},async confereIpv6(){return confirmar;},async aplicar(){aplicou=true;},async recarregar(){}};

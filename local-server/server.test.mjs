@@ -5,11 +5,11 @@ import {once} from 'node:events';
 import {chromium} from 'playwright';
 
 test('página local e API validam origem e dados antes de acessar roteadores',async()=>{
-  const child=spawn(process.execPath,['server.mjs'],{cwd:new URL('.',import.meta.url),stdio:['pipe','pipe','pipe']});
+  const child=spawn(process.execPath,['server.mjs'],{cwd:new URL('.',import.meta.url),env:{...process.env,ZTE_PORT:'0'},stdio:['pipe','pipe','pipe']});
   let navegador;
   try{
-    await Promise.race([once(child.stdout,'data'),once(child,'exit').then(()=>{throw Error('Servidor encerrou antes de iniciar.');})]);
-    const origem='http://127.0.0.1:8791';
+    const [inicio]=await Promise.race([once(child.stdout,'data'),once(child,'exit').then(()=>{throw Error('Servidor encerrou antes de iniciar.');})]);
+    const origem=String(inicio).match(/http:\/\/127\.0\.0\.1:\d+/)[0];
     const get=await fetch(origem,{signal:AbortSignal.timeout(5000)});
     assert.equal(get.status,200);assert.match(await get.text(),/Aplicar IPv6/);
     const body=JSON.stringify({codigo:'12345',ipCliente:'192.0.2.20',ipv6:'2804:32dc:7000:1963::35',prefixo:'2804:32dc:c641:7356::/64'});
@@ -31,9 +31,9 @@ test('página local e API validam origem e dados antes de acessar roteadores',as
     await pagina.locator('[name="ipCliente"]').fill('192.0.2.20');
     await pagina.locator('[name="ipv6"]').fill('2804:32dc:7000:1963::35');
     await pagina.locator('[name="prefixo"]').fill('2804:32dc:c641:7356::/64');
-    await pagina.getByRole('button',{name:'Conferir IPv6',exact:true}).click();
+    await pagina.getByRole('button',{name:'Conferir valores',exact:true}).click();
     await pagina.locator('#plano').waitFor({state:'visible'});
-    assert.match(await pagina.locator('#plano').innerText(),/"mascaraGua": 128/);
+    assert.match(await pagina.locator('#plano').innerText(),/"mascaraGua": 64/);
     assert.equal(await pagina.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
-  }finally{if(navegador)await navegador.close();child.kill();await once(child,'exit').catch(()=>{});}
+  }finally{if(navegador)await navegador.close();child.kill();if(child.exitCode===null && child.signalCode===null)await once(child,'exit').catch(()=>{});}
 });
