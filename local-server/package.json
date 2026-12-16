@@ -1,0 +1,9 @@
+{
+  "name": "zte-ipv6-local",
+  "private": true,
+  "type": "module",
+  "version": "1.2.0",
+  "engines": { "node": ">=22" },
+  "scripts": { "start": "node server.mjs", "test": "node --test plano.test.mjs adaptador.test.mjs server.test.mjs" },
+  "dependencies": { "playwright": "1.66.0" }
+}

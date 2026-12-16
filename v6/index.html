@@ -1,12 +1,21 @@
-<!doctype html><html lang="pt-BR" data-api-base="http://127.0.0.1:8791"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ZTE IPv6 local</title><link rel="stylesheet" href="/v6/style.css"></head><body><main>
-<small>ZTE · Porta 8291</small><h1>Configurar IPv6</h1><p>Execute este programa no computador que acessa a rede ou VPN dos clientes.</p>
-<div class="nota">Aplicação disponível para ZXHN H198A V3.0 — V3.0.0C5_MUL. Outros modelos e firmwares permitem apenas inspeção.</div>
-<details class="nota" open><summary>Conectar ao programa local</summary><p>Baixe e extraia o programa. Execute <strong>instalar.cmd</strong> uma vez e depois <strong>iniciar.cmd</strong> no computador conectado à rede/VPN dos clientes.</p><p><a href="/v6/zte-ipv6-local.zip" download>Baixar programa local (ZIP)</a> · <a href="http://127.0.0.1:8791/" target="_blank" rel="noopener">Abrir página local</a></p><p>Requer Node.js 22+ e Google Chrome. Se o navegador pedir acesso à rede local, permita para conectar ao programa.</p><button id="conectar" type="button">Conectar programa local</button></details><form id="form"><div class="grid"><label>Código do cliente<input name="codigo" inputmode="numeric" pattern="[0-9]+" autocomplete="off" required></label><label>IP do cliente<input name="ipCliente" placeholder="10.0.0.10" autocomplete="off" required></label></div>
-<label>IPv6 do cliente (GUA)<input name="ipv6" placeholder="IPv6/64" autocomplete="off" spellcheck="false"></label>
-<label>Prefixo delegado (PD)<input name="prefixo" placeholder="Prefixo IPv6/64" autocomplete="off" spellcheck="false"></label>
-<p class="ajuda">Informe endereços completos, com :: quando necessário. GUA: rede /64 para calcular o gateway ::1; a máscara WAN será /128 fixa neste firmware. PD: /64 por padrão. DNS: Google IPv6 e gateway.</p>
-<div class="acoes"><button id="acessar" type="button">Verificar acesso</button><button id="coletar" type="button">Coletar tela</button><button id="conferir" type="button">Conferir IPv6</button></div>
-<button id="aplicar" type="button">Aplicar IPv6</button>
-<p id="status" role="status" aria-live="polite"></p><p id="detalhe"></p><pre id="plano" hidden></pre><a id="download" hidden download="zte-interface.json">Baixar relatório da interface</a></form>
-<p class="ajuda">Se o IPv6 já estiver ativo, a configuração será preservada. O programa confere IPv4, serviços, MTU e VLAN antes e depois de salvar. Código e senha ficam apenas na memória.</p>
+<!doctype html>
+<html lang="pt-BR" data-api-base="http://127.0.0.1:8791">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Configurar IPv6 · Suporte técnico</title><link rel="stylesheet" href="/v6/style.css"></head>
+<body><main>
+<small>SUPORTE TÉCNICO · ZTE</small>
+<h1>Configurar IPv6</h1>
+<p>Preencha os dados do cliente e clique em Aplicar.</p>
+<form id="form">
+<div class="grid">
+<label>Código do cliente<input name="codigo" inputmode="numeric" pattern="[0-9]+" maxlength="20" autocomplete="off" placeholder="Código do cliente" required></label>
+<label>IP do cliente<input name="ipCliente" inputmode="decimal" placeholder="10.0.0.10" autocomplete="off" required></label>
+</div>
+<label>IPv6 do cliente (GUA)<input name="ipv6" placeholder="Endereço IPv6 da WAN" autocomplete="off" spellcheck="false" required></label>
+<label>Prefixo delegado (PD)<input name="prefixo" placeholder="Prefixo completo, terminado em ::/64" autocomplete="off" spellcheck="false" required></label>
+<p class="ajuda">O gateway e os DNS são preenchidos automaticamente. Se já houver IPv6 ativo, a configuração será preservada.</p>
+<div class="acoes"><button id="aplicar" type="submit">Aplicar IPv6</button><button id="conferir" type="button" class="secundario">Conferir valores</button></div>
+<p id="status" role="status" aria-live="polite"></p><p id="detalhe"></p><pre id="plano" hidden></pre>
+</form>
+<div class="rodape"><p class="ajuda">Use neste computador com XAMPP, ligado à rede/VPN dos clientes. O serviço inicia automaticamente ao entrar no Windows.</p><button id="conectar" type="button" class="secundario">Verificar servidor</button></div>
+<p class="ajuda">Compatível com ZXHN H198A V3.0, firmware V3.0.0C5_MUL. Máscara WAN /128 fixa; rede do gateway /64. Código e senha não são salvos.</p>
 </main><script src="/v6/app.js" defer></script></body></html>

@@ -13,12 +13,12 @@ async function chamar(rota){
       if(arquivo)URL.revokeObjectURL(arquivo);arquivo=URL.createObjectURL(new Blob([JSON.stringify(resposta,null,2)],{type:'application/json'}));
       const link=document.getElementById('download');link.href=arquivo;link.hidden=false;status.textContent='Relatório da interface pronto para baixar.';
     }else{status.textContent=resposta.mensagem;detalhe.textContent=resposta.detalhe||'';}
-  }catch(e){status.textContent=e instanceof TypeError || e.name==='TimeoutError'?'Não foi possível conectar ao programa local.':e.message;if(e instanceof TypeError || e.name==='TimeoutError')detalhe.textContent='Execute iniciar.cmd, confira a rede/VPN e a permissão de acesso local do navegador. Se já clicou em Aplicar, confira o roteador antes de repetir.';}finally{botoes.forEach(b=>b.disabled=false);}
+  }catch(e){status.textContent=e instanceof TypeError || e.name==='TimeoutError'?'O servidor deste computador não respondeu.':e.message;if(e instanceof TypeError || e.name==='TimeoutError')detalhe.textContent='Use o computador com XAMPP ligado à rede/VPN dos clientes e confira a permissão de acesso local do navegador. Se já clicou em Aplicar, confira o roteador antes de repetir.';}finally{botoes.forEach(b=>b.disabled=false);}
 }
-document.getElementById('acessar').addEventListener('click',()=>{if(form.elements.codigo.reportValidity() && form.elements.ipCliente.reportValidity())chamar('acesso');});
-document.getElementById('coletar').addEventListener('click',()=>chamar('coletar'));
+document.getElementById('acessar')?.addEventListener('click',()=>{if(form.elements.codigo.reportValidity() && form.elements.ipCliente.reportValidity())chamar('acesso');});
+document.getElementById('coletar')?.addEventListener('click',()=>chamar('coletar'));
 document.getElementById('conferir').addEventListener('click',()=>chamar('plano'));
-document.getElementById('aplicar').addEventListener('click',()=>{if(form.reportValidity())chamar('aplicar');});
+if(document.getElementById('aplicar').type!=='submit')document.getElementById('aplicar').addEventListener('click',()=>{if(form.reportValidity())chamar('aplicar');});
 form.elements.codigo.addEventListener('input',e=>e.target.value=e.target.value.replace(/\D/g,'').slice(0,20));
-form.addEventListener('submit',e=>e.preventDefault());
+form.addEventListener('submit',e=>{e.preventDefault();if(form.reportValidity())chamar('aplicar');});
 document.getElementById('conectar')?.addEventListener('click',()=>chamar('status'));
