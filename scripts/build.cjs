@@ -4,7 +4,7 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const output = path.join(root, 'dist');
 fs.mkdirSync(output, { recursive: true });
-for (const name of ['index.html', 'assets', 'data', 'pdfs', 'checklist']) {
+for (const name of ['index.html', 'assets', 'data', 'pdfs', 'checklist', 'v6']) {
   fs.cpSync(path.join(root, name), path.join(output, name), { recursive: true });
 }
 console.log('Site estático gerado em dist/.');

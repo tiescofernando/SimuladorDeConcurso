@@ -12,12 +12,16 @@ const server = http.createServer((req, res) => {
   const admin = /^\/admin(?:\/|$)/.test(pathname);
   if (pathname === '/' || pathname === '/index.html' || admin) pathname = '/index.html';
   else if (pathname === '/checklist' || pathname === '/checklist/') pathname = '/checklist/index.html';
-  else if (!/^\/(?:assets|data|pdfs|checklist)\//.test(pathname)) { res.writeHead(404); return res.end(); }
+  else if (pathname === '/v6' || pathname === '/v6/') pathname = '/v6/index.html';
+  else if (!/^\/(?:assets|data|pdfs|checklist|v6)\//.test(pathname)) { res.writeHead(404); return res.end(); }
   const file = path.resolve(root, '.' + pathname);
   const relative = path.relative(root, file).split(path.sep).join('/');
-  if (!file.startsWith(root + path.sep) || (relative !== 'index.html' && !/^(?:assets|data|pdfs|checklist)\//.test(relative)) || !fs.existsSync(file) || !fs.statSync(file).isFile()) { res.writeHead(404); return res.end(); }
+  if (!file.startsWith(root + path.sep) || (relative !== 'index.html' && !/^(?:assets|data|pdfs|checklist|v6)\//.test(relative)) || !fs.existsSync(file) || !fs.statSync(file).isFile()) { res.writeHead(404); return res.end(); }
   for (const header of config.headers[0].headers) {
     res.setHeader(header.key, header.key === 'Content-Security-Policy' ? header.value.replace('; upgrade-insecure-requests', '') : header.value);
+  }
+  if (pathname.startsWith('/v6/')) {
+    for (const header of config.headers.find(rule => rule.source === '/v6').headers) res.setHeader(header.key, header.value);
   }
   if (admin) res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
   res.setHeader('Cache-Control', 'no-store');
