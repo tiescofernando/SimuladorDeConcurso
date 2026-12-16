@@ -69,7 +69,7 @@ test('adaptador em navegador: gravação, releitura e bloqueios antes de salvar'
     });
     await t.test('firmware diferente é bloqueado',async()=>{
       valores={};extra={firmware:'V9.0.0'};
-      const r=await executarPlano(prepararPlano(entrada),novo());assert.equal(r.status,'acesso_falhou');assert.match(r.detalhe,/Firmware/);assert.equal(gravacoes,1);
+      const r=await executarPlano(prepararPlano(entrada),novo());assert.equal(r.status,'firmware_nao_validado');assert.match(r.detalhe,/Firmware/);assert.equal(gravacoes,1);
     });
     await t.test('mais de uma WAN é bloqueada',async()=>{
       extra={duas:true};const r=await executarPlano(prepararPlano(entrada),novo());assert.equal(r.status,'acesso_falhou');assert.match(r.detalhe,/mais de uma/);assert.equal(gravacoes,1);
@@ -84,6 +84,17 @@ test('adaptador em navegador: gravação, releitura e bloqueios antes de salvar'
       valores={};extra={modelo:'H198A'};
       assert.equal((await executarPlano(prepararPlano(entrada),novo())).status,'configurado');
       assert.equal(valores.Gua1PrefixLen,'128');assert.equal(gravacoes,2);
+    });
+    await t.test('H199A P3N2 aplica GUA /64 e relê os valores gravados',async()=>{
+      valores={};extra={firmware:'V9.1.0P3N2_MUL'};
+      const r=await executarPlano(prepararPlano(entrada),novo());
+      assert.equal(r.status,'configurado');assert.equal(gravacoes,3);
+      assert.equal(valores.Gua1PrefixLen,'64');assert.equal(valores.PdLen,'64');
+    });
+    await t.test('IPv6 manual incompleto é preenchido em vez de retornar já configurado',async()=>{
+      valores={IpMode:'Both',IPv6AcquireMode:'Manual'};extra={firmware:'V9.1.0P3N2_MUL'};
+      const r=await executarPlano(prepararPlano(entrada),novo());
+      assert.equal(r.status,'configurado');assert.equal(gravacoes,4);assert.equal(valores.Gua1,prepararPlano(entrada).ipv6.gua);
     });
   }finally{await navegador.close();await new Promise(resolve=>servidor.close(resolve));}
 });

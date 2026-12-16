@@ -66,11 +66,13 @@ export async function executarPlano(plano, adaptador) {
     await adaptador.entrar(plano.url,credenciais(plano.codigo));
   } catch (erro) {
     if(erro?.status==='sessao_ocupada')return {status:'sessao_ocupada',mensagem:'Outro usuário está usando o roteador.',detalhe:erro.message};
+    if(erro?.status==='firmware_nao_validado')return {status:'firmware_nao_validado',mensagem:'Firmware ainda não suportado.',detalhe:erro.message};
     return {status:'acesso_falhou',mensagem:'Confirma a senha',detalhe:erro?.code==='ETIMEDOUT'?'O roteador não respondeu; a senha não pôde ser verificada.':erro instanceof ErroConfiguracao?erro.message:'Não foi possível concluir o acesso ao roteador.'};
   }
   const antes=await adaptador.lerWan();
   if(!(plano.modelosPermitidos||[plano.modelo]).includes(antes.modelo))throw new ErroConfiguracao('O modelo detectado não corresponde ao adaptador.');
-  if(antes.ipv6Ativo)return {status:'ja_configurado',mensagem:'IPV6 configurado'};
+  if(antes.ipv6Ativo && (antes.modoIpv6==='Auto' || (isIP(antes.gua)===6 && isIP(antes.pd)===6)))return {status:'ja_configurado',mensagem:'IPV6 configurado'};
+  if(antes.ipv6Ativo && antes.modoIpv6!=='Manual')throw new ErroConfiguracao('Não foi possível confirmar o modo IPv6 existente. Nenhuma alteração foi aplicada.');
   const parametros=adaptador.ajustarPlano?await adaptador.ajustarPlano(plano.ipv6):plano.ipv6;
   await adaptador.preencherIpv6(parametros);
   const preparado=await adaptador.lerWan();

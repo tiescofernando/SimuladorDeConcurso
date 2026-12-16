@@ -16,7 +16,7 @@ As senhas são derivadas do código em memória; não se grava dados de clientes
 Após cada aplicação, a automação cancela edições não salvas e encerra a
 própria sessão. Não força a saída de outro usuário conectado ao roteador.
 
-Compatibilidade validada: H199A V9.1.0P2_MUL (GUA /64) e H198A V3.0 / V3.0.0C5_MUL (GUA /128 fixo), WAN única IP
+Compatibilidade validada: H199A V9.1.0P2_MUL e V9.1.0P3N2_MUL (GUA /64) e H198A V3.0 / V3.0.0C5_MUL (GUA /128 fixo), WAN única IP
 roteada, gateway calculado sobre a rede /64 informada. Porta 8291 fixa para todos.
 Outros firmwares precisam de validação antes de habilitar gravações. O prefixo com quatro blocos recebe ::/64 automaticamente.
 

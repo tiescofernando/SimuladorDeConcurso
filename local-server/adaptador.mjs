@@ -3,7 +3,7 @@ import {ErroConfiguracao} from './plano.mjs';
 import {verificarAcesso,paginaAtual} from './inspecao.mjs';
 
 const seletor=id=>'[id="'+id+'"]';
-// IDs conferidos nos firmwares H198A V3.0.0C5_MUL e H199A V9.1.0P2_MUL.
+// IDs conferidos no H198A V3.0.0C5_MUL e no H199A P2/P3N2.
 export class AdaptadorZte {
   constructor(){this.pagina=null;this.indice=null;this.salvou=false;this.perfil=null;}
   campo(nome){return this.pagina.locator(seletor(nome+':'+this.indice));}
@@ -19,8 +19,8 @@ export class AdaptadorZte {
     const titulo=await this.pagina.title();
     const texto=await this.pagina.locator('body').innerText();
     if(/^ZXHN H198A V3\.0$/.test(titulo.trim()) && texto.includes('V3.0.0C5_MUL'))this.perfil={modelo:'ZXHN H198A',mascaraGua:128,guaFixa:true};
-    else if(/^ZXHN H199A$/.test(titulo.trim()) && texto.includes('V9.1.0P2_MUL'))this.perfil={modelo:'ZXHN H199A',mascaraGua:64,guaFixa:false};
-    else throw new ErroConfiguracao('Firmware ainda não validado para aplicação automática. Nenhuma alteração foi enviada.');
+    else if(/^ZXHN H199A$/.test(titulo.trim()) && ['V9.1.0P2_MUL','V9.1.0P3N2_MUL'].some(f=>texto.includes(f)))this.perfil={modelo:'ZXHN H199A',mascaraGua:64,guaFixa:false};
+    else throw Object.assign(new ErroConfiguracao('Firmware ainda não validado para aplicação automática. Nenhuma alteração foi enviada.'),{status:'firmware_nao_validado'});
   }
   async abrirWan(){
     await this.pagina.locator('#internet').click();
@@ -44,7 +44,7 @@ export class AdaptadorZte {
       return Array.from(root.querySelectorAll('input,select')).filter(e=>nomes.test(e.id)).map(e=>({id:e.id,valor:e.value,marcado:['radio','checkbox'].includes(e.type)?e.checked:undefined})).sort((a,b)=>a.id.localeCompare(b.id));
     });
     const ler=async nome=>await this.campo(nome).count()?this.campo(nome).evaluate(e=>e.value):'';
-    return {modelo:this.perfil.modelo,ipv6Ativo:versao==='Both'||versao==='IPv6',gua:await ler('Gua1'),pd:await ler('Pd'),ipv4};
+    return {modelo:this.perfil.modelo,ipv6Ativo:versao==='Both'||versao==='IPv6',modoIpv6:await ler('IPv6AcquireMode'),gua:await ler('Gua1'),pd:await ler('Pd'),ipv4};
   }
   async ajustarPlano(p){
     if(p.mascaraGua!==64)throw new ErroConfiguracao('Informe o GUA com rede /64 para calcular o gateway.');

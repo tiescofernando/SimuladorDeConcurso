@@ -35,7 +35,7 @@ const servidor=http.createServer(async(req,res)=>{
     let corpo='';for await(const parte of req){corpo+=parte;if(Buffer.byteLength(corpo)>8192){res.writeHead(413);return res.end();}}
     let dados;try{dados=JSON.parse(corpo);}catch{throw new ErroConfiguracao('Dados inválidos.');}
     res.setHeader('Content-Type','application/json; charset=utf-8');
-    if(url.pathname==='/api/status')return res.end(JSON.stringify({aplicativo:'zte-ipv6-local',status:'conectado',versao:'1.3.0',mensagem:'Servidor conectado',detalhe:'Pronto para aplicar IPv6 pela rede deste computador, sempre na porta 8291.'}));
+    if(url.pathname==='/api/status')return res.end(JSON.stringify({aplicativo:'zte-ipv6-local',status:'conectado',versao:'1.4.0',mensagem:'Servidor conectado',detalhe:'Pronto para aplicar IPv6 pela rede deste computador, sempre na porta 8291.'}));
     if(url.pathname==='/api/plano'){
       const plano=prepararPlano(dados);return res.end(JSON.stringify({modelos:plano.modelosPermitidos,porta:8291,ipv6:plano.ipv6,observacao:'H199A: GUA /64. O H198A V3.0.0C5_MUL fixa o GUA em /128.'}));
     }
