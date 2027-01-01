@@ -15,9 +15,10 @@ function persist(){try{localStorage.setItem(key,JSON.stringify(phrases));storage
  document.querySelector('.local').lastChild.textContent=storageOK?' Salvo neste navegador':' Armazenamento indisponível';
 }
 function normalize(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR')}
+function categoryOf(p){return typeof p.category==='string'?p.category:''}
 function render(){
  const q=normalize($('query').value.trim());
- const visible=phrases.filter(p=>normalize(p.text).includes(q));
+ const visible=phrases.filter(p=>normalize(p.text).includes(q)||normalize(categoryOf(p)).includes(q));
  $('clear').hidden=!$('query').value;
  $('listtitle').textContent=q?'Resultados da busca':'Todas as frases';
  $('count').textContent=visible.length+(visible.length===1?' frase':' frases');
@@ -26,12 +27,15 @@ function render(){
   const card=document.createElement('article');card.className='card';card.dataset.id=p.id;
   const mark=document.createElement('button');mark.type='button';mark.className='copy-left';mark.innerHTML=icon('copy');mark.title='Copiar frase';mark.setAttribute('aria-label','Copiar frase');mark.onclick=()=>copyPhrase(p.text);
   const body=document.createElement('p');body.className='phrase';body.textContent=p.text;
+  const content=document.createElement('div');content.className='phrase-content';
+  if(categoryOf(p)){const tag=document.createElement('span');tag.className='category-tag';tag.textContent=categoryOf(p);content.append(tag);}
+  content.append(body);
   const actions=document.createElement('div');actions.className='actions';
   for(const [symbol,label,fn] of [['edit','Editar frase',()=>openEditor(p.id)],['trash','Excluir frase',()=>askDelete(p.id)]]){
    const b=document.createElement('button');b.className='icon'+(symbol==='trash'?' delete-icon':'');b.innerHTML=icon(symbol);b.title=label;b.setAttribute('aria-label',label);b.addEventListener('click',fn);actions.append(b);
   }
   const handle=document.createElement('button');handle.type='button';handle.className='icon drag-handle';handle.innerHTML=icon('grip');handle.title='Arraste para mover ou use as setas para cima e para baixo';handle.setAttribute('aria-label','Mover frase. Use as setas para cima e para baixo');actions.append(handle);
-  card.append(mark,body,actions);$('list').append(card);
+  card.append(mark,content,actions);$('list').append(card);
  }
  $('empty').hidden=visible.length>0;
  $('empty').replaceChildren();
@@ -101,6 +105,7 @@ list.addEventListener('keydown',e=>{
 function openEditor(id=null){
  editing=id;const p=phrases.find(x=>x.id===id);
  $('dialogtitle').textContent=p?'Editar frase':'Adicionar frase';$('text').value=p?p.text:'';
+ $('category').value=p?categoryOf(p):'';
  $('delete').hidden=!p;$('error').hidden=true;$('editor').showModal();$('text').focus();
 }
 async function copyPhrase(text){
@@ -114,7 +119,7 @@ $('searchbutton').onclick=()=>$('query').focus();
 $('clear').onclick=()=>{$('query').value='';render();$('query').focus()};
 // Backups stay on the user's device and can be transferred as JSON files.
 $('export').onclick=()=>{
- const backup={format:'frase-pronta',version:1,phrases:phrases.map(({id,text})=>({id,text}))};
+ const backup={format:'frase-pronta',version:1,phrases:phrases.map(p=>({id:p.id,text:p.text,category:categoryOf(p)}))};
  const url=URL.createObjectURL(new Blob([JSON.stringify(backup,null,2)],{type:'application/json'}));
  const link=document.createElement('a');link.href=url;link.download='frases-prontas-'+new Date().toISOString().slice(0,10)+'.json';
  document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
@@ -128,20 +133,21 @@ $('importfile').onchange=async()=>{
   const data=JSON.parse(await file.text());
   if(data.format!=='frase-pronta'||data.version!==1||!Array.isArray(data.phrases)||!data.phrases.length||
      !data.phrases.every(p=>p&&typeof p.text==='string'&&p.text.trim()))throw Error('Arquivo inválido');
-  pendingImport=data.phrases.map(p=>({id:typeof p.id==='string'?p.id:'',text:p.text.trim()}));
+  pendingImport=data.phrases.map(p=>({id:typeof p.id==='string'?p.id:'',text:p.text.trim(),category:categoryOf(p).trim().slice(0,48)}));
   $('importsummary').textContent='O arquivo contém '+pendingImport.length+(pendingImport.length===1?' frase.':' frases.');
   $('importdialog').showModal();
  }catch(e){pendingImport=null;tell('Arquivo inválido. Selecione um backup exportado pelo Frase Pronta.');}
 };
 function applyImport(replace){
  if(!pendingImport)return;
- const result=replace?[]:phrases.slice(), ids=new Set(result.map(p=>p.id)), texts=new Set(result.map(p=>p.text));
+ const signature=p=>JSON.stringify([p.text,categoryOf(p)]);
+ const result=replace?[]:phrases.slice(), ids=new Set(result.map(p=>p.id)), texts=new Set(result.map(signature));
  let added=0;
  for(const p of pendingImport){
-  if(!replace&&texts.has(p.text))continue;
+  if(!replace&&texts.has(signature(p)))continue;
   let id=p.id;
   while(!id||ids.has(id))id=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
-  result.push({id,text:p.text});ids.add(id);texts.add(p.text);added++;
+  result.push({id,text:p.text,category:categoryOf(p)});ids.add(id);texts.add(signature(p));added++;
  }
  phrases=result;persist();$('query').value='';$('importdialog').close();render();
  if(storageOK)tell(added+(added===1?' frase importada.':' frases importadas.'));
@@ -151,10 +157,10 @@ $('importdialog').addEventListener('close',()=>{pendingImport=null});
 $('importmerge').onclick=()=>applyImport(false);
 $('importreplace').onclick=()=>applyImport(true);
 $('form').onsubmit=e=>{
- e.preventDefault();const text=$('text').value.trim();
+ e.preventDefault();const text=$('text').value.trim(), category=$('category').value.trim();
  if(!text){$('error').hidden=false;$('text').focus();return;}
- if(editing!==null){const p=phrases.find(x=>x.id===editing);if(p)p.text=text;}
- else{phrases.unshift({id:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2),text});$('query').value='';}
+ if(editing!==null){const p=phrases.find(x=>x.id===editing);if(p){p.text=text;p.category=category;}}
+ else{phrases.unshift({id:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2),text,category});$('query').value='';}
  persist();$('editor').close();render();if(storageOK)tell('Frase salva!');
 };
 function askDelete(id){pendingDelete=id;$('confirmdialog').showModal();$('keep').focus()}
