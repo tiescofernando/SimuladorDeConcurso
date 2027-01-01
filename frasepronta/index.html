@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101722">
+<title>Fraseiro — Minhas frases</title>
+<style>
+*{box-sizing:border-box}
+:root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#242d29;background:#f7f6f2;--green:#285c48;--muted:#68726c;--line:#e3e5de;--paper:#fff;--soft:#e9efe8}
+body{margin:0;min-height:100vh}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #7da48d;outline-offset:3px}
+button{border:0;background:none;color:inherit}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.top{height:76px;border-bottom:1px solid var(--line);background:#fff;display:flex;align-items:center}
+.bar{width:min(1120px,100%);margin:auto;padding:0 32px;display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:12px;font-weight:750;font-size:23px;letter-spacing:-1.1px}
+.logo{width:40px;height:40px;display:grid;place-items:center;background:var(--green);color:white;border-radius:13px}
+.logo svg{width:24px;height:24px}
+.local{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:8px}
+.dot{width:8px;height:8px;border-radius:50%;background:#679977}
+main{max-width:900px;margin:0 auto;padding:54px 32px 70px}
+.eyebrow{font-size:11px;font-weight:750;letter-spacing:2px;color:var(--green);text-transform:uppercase;margin:0 0 12px}
+.hero{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-bottom:32px}
+h1{font-size:clamp(36px,5vw,54px);line-height:1.08;letter-spacing:-2.8px;margin:0 0 12px;font-weight:750}
+.sub{color:var(--muted);font-size:16px;margin:0;line-height:1.5}
+.primary{display:inline-flex;align-items:center;justify-content:center;gap:9px;background:var(--green);color:#fff;font-weight:650;padding:13px 19px;border-radius:12px;white-space:nowrap;box-shadow:0 2px 4px #244a3215}
+.primary:hover{background:#1e4c39}
+.search{display:flex;align-items:center;gap:13px;background:#fff;border:1px solid #d9ddd5;border-radius:15px;padding:0 17px;height:58px;color:var(--muted);box-shadow:0 2px 5px #28352a06}
+.search:focus-within{border-color:#679977;box-shadow:0 0 0 3px #67997724}
+.search input{flex:1;min-width:0;border:0;outline:none;background:transparent;color:#242d29;font-size:16px}
+.search input:focus-visible{outline:none}
+.searchbutton{display:grid;place-items:center;padding:6px;border-radius:8px;color:var(--green)}
+.searchbutton:hover{background:var(--soft)}
+.clear{display:grid;place-items:center;padding:6px;border-radius:8px}
+.clear:hover,.icon:hover{background:var(--soft)}
+.sectionhead{display:flex;align-items:center;justify-content:space-between;margin:35px 0 15px}
+h2{margin:0;font-size:21px;letter-spacing:-.6px}
+.count{font-size:13px;color:var(--muted);background:#e9ece5;padding:6px 11px;border-radius:20px;font-weight:600}
+.list{display:flex;flex-direction:column;gap:12px}
+.card{display:flex;align-items:center;gap:16px;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:19px 20px;box-shadow:0 2px 5px #28352a05}
+.quote{height:38px;width:38px;border-radius:12px;display:grid;place-items:center;background:var(--soft);color:var(--green);flex-shrink:0}
+.quote svg{width:21px;height:21px}
+.phrase{font-size:17px;line-height:1.55;flex:1;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+.actions{display:flex;gap:6px;flex-shrink:0}
+.icon{width:38px;height:38px;display:grid;place-items:center;color:#53655b;border:1px solid var(--line);border-radius:10px}
+.icon svg{width:18px;height:18px}
+.empty{border:1px dashed #cbd2c7;border-radius:16px;padding:40px 20px;text-align:center;color:var(--muted);line-height:1.6}
+.empty strong{display:block;color:#303a33;font-size:19px;margin-bottom:5px}
+dialog{border:1px solid var(--line);border-radius:20px;width:min(480px,calc(100% - 32px));padding:25px;color:#242d29;box-shadow:0 20px 65px #17231c35}
+dialog::backdrop{background:#18271e66;backdrop-filter:blur(2px)}
+.dialoghead{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.dialoghead h2{font-size:24px}
+label{display:block;font-size:14px;font-weight:650;margin-bottom:8px}
+textarea{width:100%;min-height:135px;resize:vertical;border:1px solid #cfd6cc;border-radius:12px;padding:12px;color:inherit;line-height:1.5}
+.dialogactions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px;align-items:center}
+.secondary,.danger{border:1px solid var(--line);border-radius:10px;padding:11px 14px;font-weight:600}
+.danger{color:#a13e35;margin-right:auto}
+.secondary:hover{background:var(--soft)}
+.error{font-size:13px;color:#a13e35;margin:5px 0 0}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#234d3b;color:white;padding:12px 20px;border-radius:12px;box-shadow:0 5px 20px #16281d30;z-index:5;font-size:14px;max-width:90vw;text-align:center}
+[hidden]{display:none!important}
+@media(max-width:600px){.top{height:64px}.bar{padding:0 18px}.local{font-size:0;gap:0}.dot{width:9px;height:9px}main{padding:34px 16px 48px}.hero{align-items:flex-start;flex-direction:column;gap:18px;margin-bottom:22px}h1{letter-spacing:-2px}.primary{padding:12px 15px}.card{padding:14px;gap:10px;flex-wrap:wrap}.quote{width:30px;height:30px;border-radius:9px}.phrase{font-size:16px;flex-basis:calc(100% - 40px)}.actions{margin-left:auto}.sectionhead{margin-top:26px}}
+/* Cores inspiradas na referência */
+:root{color-scheme:dark;color:#e7edf7;background:#101722;--green:#81b4f5;--muted:#a3b2c8;--line:#33445a;--paper:#17212e;--soft:#283a50}
+.top{background:#131c28}
+.logo,.primary{background:#2a405b;color:#eff5ff;border:1px solid #405671;box-shadow:none}
+.primary:hover{background:#354e6c}
+.dot{background:#83b7ee}
+.eyebrow,.searchbutton,.quote{color:#91b9ed}
+.search,textarea{background:#101925;border-color:#34465d;color:#e7edf7}
+.search:focus-within{border-color:#719cd3;box-shadow:0 0 0 3px #719cd325}
+.search input{color:#e7edf7}
+.search input::placeholder,textarea::placeholder{color:#8194af}
+.count{background:#283a50;color:#c5d5e9}
+.card{box-shadow:none}
+.icon{color:#a9c1df}
+.empty{border-color:var(--line)}
+.empty strong{color:#e7edf7}
+dialog{background:#17212e;color:#e7edf7}
+.danger,.delete-icon,.error{color:#f09b9e}
+.delete-icon:hover,.danger:hover{background:#492b35}
+.toast{background:#2a405b;color:#eff5ff}
+.confirmtext{color:var(--muted);line-height:1.5;margin:0}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6c-3-2-6-2-9-1v13c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v13"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></symbol>
+<symbol id="edit" viewBox="0 0 24 24"><path d="m4 20 4.5-1 11-11a2.8 2.8 0 0 0-4-4l-11 11L4 20zM13.5 6l4 4"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h2"/></symbol>
+<symbol id="quote" viewBox="0 0 24 24"><path d="M10 6c-4 1-6 4-6 8v3h6v-6H7c0-2 1-3 3-4M20 6c-4 1-6 4-6 8v3h6v-6h-3c0-2 1-3 3-4"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="trash" viewBox="0 0 24 24"><path d="M3 6h18M9 6V4h6v2M6 6l1 14h10l1-14M10 10v6M14 10v6"/></symbol>
+</svg>
+<header class="top"><div class="bar"><div class="brand"><span class="logo"><svg><use href="#book"/></svg></span>Fraseiro</div><div class="local"><span class="dot"></span> Salvo neste navegador</div></div></header>
+<main>
+<p class="eyebrow">Sua coleção</p>
+<div class="hero"><div><h1>Minhas frases</h1><p class="sub">Guarde, organize e copie suas frases favoritas.</p></div>
+<button class="primary" id="add"><svg><use href="#plus"/></svg>Adicionar frase</button></div>
+<div class="search" role="search"><button class="searchbutton" id="searchbutton" title="Buscar frases" aria-label="Buscar frases"><svg><use href="#search"/></svg></button><input id="query" type="search" placeholder="Buscar por palavra ou frase..." aria-label="Buscar frases" autocomplete="off"><button class="clear" id="clear" title="Limpar busca" aria-label="Limpar busca" hidden><svg><use href="#close"/></svg></button></div>
+<div class="sectionhead"><h2 id="listtitle">Todas as frases</h2><span class="count" id="count" aria-live="polite"></span></div>
+<div class="list" id="list"></div>
+<div class="empty" id="empty" hidden></div>
+</main>
+<dialog id="editor"><form id="form"><div class="dialoghead"><h2 id="dialogtitle">Adicionar frase</h2><button type="button" class="icon" id="close" aria-label="Fechar"><svg><use href="#close"/></svg></button></div>
+<label for="text">Sua frase</label><textarea id="text" placeholder="Escreva sua frase aqui..." required></textarea><p id="error" class="error" hidden>Escreva uma frase antes de salvar.</p>
+<div class="dialogactions"><button type="button" class="danger" id="delete" hidden>Excluir</button><button type="button" class="secondary" id="cancel">Cancelar</button><button class="primary" type="submit">Salvar frase</button></div></form></dialog>
+<dialog id="confirmdialog" aria-labelledby="confirmtitle"><div class="dialoghead"><h2 id="confirmtitle">Deseja realmente excluir essa frase?</h2></div><p class="confirmtext">A frase será removida da sua lista.</p><div class="dialogactions"><button class="secondary" id="keep">Cancelar</button><button class="danger" id="confirmdelete">Excluir frase</button></div></dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+<script defer src="/frasepronta/app.js"></script>
+</body>
+</html>

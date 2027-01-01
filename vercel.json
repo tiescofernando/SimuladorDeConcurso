@@ -5,6 +5,14 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
+      "source": "/frasepronta",
+      "destination": "/frasepronta/index.html"
+    },
+    {
+      "source": "/frasepronta/",
+      "destination": "/frasepronta/index.html"
+    },
+    {
       "source": "/v6",
       "destination": "/v6/index.html"
     },
