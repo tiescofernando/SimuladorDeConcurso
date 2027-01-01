@@ -23,19 +23,81 @@ function render(){
  $('count').textContent=visible.length+(visible.length===1?' frase':' frases');
  $('list').replaceChildren();
  for(const p of visible){
-  const card=document.createElement('article');card.className='card';
-  const mark=document.createElement('span');mark.className='quote';mark.innerHTML=icon('quote');mark.setAttribute('aria-hidden','true');
+  const card=document.createElement('article');card.className='card';card.dataset.id=p.id;
+  const mark=document.createElement('button');mark.type='button';mark.className='copy-left';mark.innerHTML=icon('copy');mark.title='Copiar frase';mark.setAttribute('aria-label','Copiar frase');mark.onclick=()=>copyPhrase(p.text);
   const body=document.createElement('p');body.className='phrase';body.textContent=p.text;
   const actions=document.createElement('div');actions.className='actions';
-  for(const [symbol,label,fn] of [['edit','Editar frase',()=>openEditor(p.id)],['copy','Copiar frase',()=>copyPhrase(p.text)],['trash','Excluir frase',()=>askDelete(p.id)]]){
+  for(const [symbol,label,fn] of [['edit','Editar frase',()=>openEditor(p.id)],['trash','Excluir frase',()=>askDelete(p.id)]]){
    const b=document.createElement('button');b.className='icon'+(symbol==='trash'?' delete-icon':'');b.innerHTML=icon(symbol);b.title=label;b.setAttribute('aria-label',label);b.addEventListener('click',fn);actions.append(b);
   }
+  const handle=document.createElement('button');handle.type='button';handle.className='icon drag-handle';handle.innerHTML=icon('grip');handle.title='Arraste para mover ou use as setas para cima e para baixo';handle.setAttribute('aria-label','Mover frase. Use as setas para cima e para baixo');actions.append(handle);
   card.append(mark,body,actions);$('list').append(card);
  }
  $('empty').hidden=visible.length>0;
  $('empty').replaceChildren();
  if(!visible.length){const strong=document.createElement('strong');strong.textContent=q?'Nenhuma frase encontrada':'Sua lista está vazia';$('empty').append(strong,document.createTextNode(q?'Tente buscar outra palavra.':'Clique em Adicionar frase para começar.'))}
 }
+// Reorder visible cards while keeping filtered-out phrases in their positions.
+function saveVisibleOrder(){
+ const ids=Array.from($('list').children,card=>card.dataset.id);
+ const visible=new Set(ids), byId=new Map(phrases.map(p=>[p.id,p]));
+ let i=0;
+ phrases=phrases.map(p=>visible.has(p.id)?byId.get(ids[i++]):p);
+ persist();
+}
+let drag=null;
+const list=$('list');
+function positionDrag(y){
+ if(!drag)return;
+ const others=Array.from(list.children).filter(card=>card!==drag.card);
+ const next=others.find(card=>{const r=card.getBoundingClientRect();return y<r.top+r.height/2});
+ if(next){if(drag.card.nextElementSibling!==next)list.insertBefore(drag.card,next);}
+ else if(list.lastElementChild!==drag.card)list.append(drag.card);
+}
+function scrollDuringDrag(){
+ if(!drag)return;
+ const edge=65, y=drag.y;
+ const speed=y<edge?-Math.ceil((edge-y)/5):y>innerHeight-edge?Math.ceil((y-innerHeight+edge)/5):0;
+ if(speed){window.scrollBy(0,speed);positionDrag(y);}
+ drag.frame=requestAnimationFrame(scrollDuringDrag);
+}
+list.addEventListener('pointerdown',e=>{
+ const handle=e.target.closest('.drag-handle');
+ if(!handle||e.button!==0||drag)return;
+ e.preventDefault();
+ drag={card:handle.closest('.card'),pointer:e.pointerId,y:e.clientY,frame:0};
+ drag.card.classList.add('dragging');
+ list.setPointerCapture(e.pointerId);
+ drag.frame=requestAnimationFrame(scrollDuringDrag);
+});
+list.addEventListener('pointermove',e=>{
+ if(!drag||e.pointerId!==drag.pointer)return;
+ drag.y=e.clientY;positionDrag(drag.y);
+});
+function finishDrag(commit){
+ if(!drag)return;
+ const current=drag;drag=null;cancelAnimationFrame(current.frame);
+ current.card.classList.remove('dragging');
+ if(list.hasPointerCapture(current.pointer))list.releasePointerCapture(current.pointer);
+ if(commit){saveVisibleOrder();$('orderstatus').textContent='Ordem das frases salva.';}
+ else render();
+}
+list.addEventListener('pointerup',e=>{if(drag&&e.pointerId===drag.pointer)finishDrag(true)});
+list.addEventListener('pointercancel',e=>{if(drag&&e.pointerId===drag.pointer)finishDrag(false)});
+list.addEventListener('lostpointercapture',()=>{if(drag)finishDrag(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&drag)finishDrag(false)});
+list.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&drag){finishDrag(false);return;}
+ const handle=e.target.closest('.drag-handle');
+ if(!handle||!['ArrowUp','ArrowDown'].includes(e.key))return;
+ e.preventDefault();
+ const card=handle.closest('.card'), neighbor=e.key==='ArrowUp'?card.previousElementSibling:card.nextElementSibling;
+ if(!neighbor)return;
+ if(e.key==='ArrowUp')list.insertBefore(card,neighbor);
+ else list.insertBefore(neighbor,card);
+ saveVisibleOrder();handle.focus();card.scrollIntoView({block:'nearest'});
+ $('orderstatus').textContent='Ordem das frases salva.';
+});
 function openEditor(id=null){
  editing=id;const p=phrases.find(x=>x.id===id);
  $('dialogtitle').textContent=p?'Editar frase':'Adicionar frase';$('text').value=p?p.text:'';

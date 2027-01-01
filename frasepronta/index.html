@@ -84,6 +84,13 @@ dialog{background:#17212e;color:#e7edf7}
 .delete-icon:hover,.danger:hover{background:#492b35}
 .toast{background:#2a405b;color:#eff5ff}
 .confirmtext{color:var(--muted);line-height:1.5;margin:0}
+.copy-left{height:38px;width:38px;border-radius:12px;display:grid;place-items:center;background:var(--soft);color:#91b9ed;flex-shrink:0}
+.copy-left:hover{background:#354e6c}
+.drag-handle{cursor:grab;touch-action:none;user-select:none}
+.drag-handle:active{cursor:grabbing}
+.card.dragging{border-color:#81b4f5;background:#223348;box-shadow:0 0 0 2px #81b4f533}
+.drag-handle svg{stroke-width:2.5}
+@media(max-width:600px){.copy-left{width:30px;height:30px;border-radius:9px}}
 </style>
 </head>
 <body>
@@ -96,6 +103,7 @@ dialog{background:#17212e;color:#e7edf7}
 <symbol id="quote" viewBox="0 0 24 24"><path d="M10 6c-4 1-6 4-6 8v3h6v-6H7c0-2 1-3 3-4M20 6c-4 1-6 4-6 8v3h6v-6h-3c0-2 1-3 3-4"/></symbol>
 <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
 <symbol id="trash" viewBox="0 0 24 24"><path d="M3 6h18M9 6V4h6v2M6 6l1 14h10l1-14M10 10v6M14 10v6"/></symbol>
+<symbol id="grip" viewBox="0 0 24 24"><path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01" stroke-width="3.5"/></symbol>
 </svg>
 <header class="top"><div class="bar"><div class="brand"><span class="logo"><svg><use href="#book"/></svg></span>Fraseiro</div><div class="local"><span class="dot"></span> Salvo neste navegador</div></div></header>
 <main>
@@ -105,6 +113,7 @@ dialog{background:#17212e;color:#e7edf7}
 <div class="search" role="search"><button class="searchbutton" id="searchbutton" title="Buscar frases" aria-label="Buscar frases"><svg><use href="#search"/></svg></button><input id="query" type="search" placeholder="Buscar por palavra ou frase..." aria-label="Buscar frases" autocomplete="off"><button class="clear" id="clear" title="Limpar busca" aria-label="Limpar busca" hidden><svg><use href="#close"/></svg></button></div>
 <div class="sectionhead"><h2 id="listtitle">Todas as frases</h2><span class="count" id="count" aria-live="polite"></span></div>
 <div class="list" id="list"></div>
+<p id="orderstatus" role="status" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></p>
 <div class="empty" id="empty" hidden></div>
 </main>
 <dialog id="editor"><form id="form"><div class="dialoghead"><h2 id="dialogtitle">Adicionar frase</h2><button type="button" class="icon" id="close" aria-label="Fechar"><svg><use href="#close"/></svg></button></div>
