@@ -112,6 +112,44 @@ $('close').onclick=$('cancel').onclick=()=>$('editor').close();
 $('query').addEventListener('input',render);
 $('searchbutton').onclick=()=>$('query').focus();
 $('clear').onclick=()=>{$('query').value='';render();$('query').focus()};
+// Backups stay on the user's device and can be transferred as JSON files.
+$('export').onclick=()=>{
+ const backup={format:'frase-pronta',version:1,phrases:phrases.map(({id,text})=>({id,text}))};
+ const url=URL.createObjectURL(new Blob([JSON.stringify(backup,null,2)],{type:'application/json'}));
+ const link=document.createElement('a');link.href=url;link.download='frases-prontas-'+new Date().toISOString().slice(0,10)+'.json';
+ document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ tell('Arquivo de frases preparado.');
+};
+let pendingImport=null;
+$('import').onclick=()=>$('importfile').click();
+$('importfile').onchange=async()=>{
+ const file=$('importfile').files[0];$('importfile').value='';if(!file)return;
+ try{
+  const data=JSON.parse(await file.text());
+  if(data.format!=='frase-pronta'||data.version!==1||!Array.isArray(data.phrases)||!data.phrases.length||
+     !data.phrases.every(p=>p&&typeof p.text==='string'&&p.text.trim()))throw Error('Arquivo inválido');
+  pendingImport=data.phrases.map(p=>({id:typeof p.id==='string'?p.id:'',text:p.text.trim()}));
+  $('importsummary').textContent='O arquivo contém '+pendingImport.length+(pendingImport.length===1?' frase.':' frases.');
+  $('importdialog').showModal();
+ }catch(e){pendingImport=null;tell('Arquivo inválido. Selecione um backup exportado pelo Frase Pronta.');}
+};
+function applyImport(replace){
+ if(!pendingImport)return;
+ const result=replace?[]:phrases.slice(), ids=new Set(result.map(p=>p.id)), texts=new Set(result.map(p=>p.text));
+ let added=0;
+ for(const p of pendingImport){
+  if(!replace&&texts.has(p.text))continue;
+  let id=p.id;
+  while(!id||ids.has(id))id=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
+  result.push({id,text:p.text});ids.add(id);texts.add(p.text);added++;
+ }
+ phrases=result;persist();$('query').value='';$('importdialog').close();render();
+ if(storageOK)tell(added+(added===1?' frase importada.':' frases importadas.'));
+}
+$('importcancel').onclick=()=>$('importdialog').close();
+$('importdialog').addEventListener('close',()=>{pendingImport=null});
+$('importmerge').onclick=()=>applyImport(false);
+$('importreplace').onclick=()=>applyImport(true);
 $('form').onsubmit=e=>{
  e.preventDefault();const text=$('text').value.trim();
  if(!text){$('error').hidden=false;$('text').focus();return;}

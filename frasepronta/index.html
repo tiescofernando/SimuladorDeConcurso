@@ -90,6 +90,12 @@ dialog{background:#17212e;color:#e7edf7}
 .drag-handle:active{cursor:grabbing}
 .card.dragging{border-color:#81b4f5;background:#223348;box-shadow:0 0 0 2px #81b4f533}
 .drag-handle svg{stroke-width:2.5}
+.transfer{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px}
+.transfer button{display:inline-flex;align-items:center;gap:7px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;color:#b6cce7;background:#17212e;font-size:13px;font-weight:600}
+.transfer button:hover{background:var(--soft)}
+.transfer svg{width:16px;height:16px}
+.transfer-hint{font-size:12px;color:var(--muted)}
+#importdialog .dialogactions{flex-wrap:wrap}
 @media(max-width:600px){.copy-left{width:30px;height:30px;border-radius:9px}}
 </style>
 </head>
@@ -104,6 +110,8 @@ dialog{background:#17212e;color:#e7edf7}
 <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
 <symbol id="trash" viewBox="0 0 24 24"><path d="M3 6h18M9 6V4h6v2M6 6l1 14h10l1-14M10 10v6M14 10v6"/></symbol>
 <symbol id="grip" viewBox="0 0 24 24"><path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01" stroke-width="3.5"/></symbol>
+<symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
+<symbol id="upload" viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5M4 16v5h16v-5"/></symbol>
 </svg>
 <header class="top"><div class="bar"><div class="brand"><span class="logo"><svg><use href="#book"/></svg></span>Fraseiro</div><div class="local"><span class="dot"></span> Salvo neste navegador</div></div></header>
 <main>
@@ -111,6 +119,12 @@ dialog{background:#17212e;color:#e7edf7}
 <div class="hero"><div><h1>Minhas frases</h1><p class="sub">Guarde, organize e copie suas frases favoritas.</p></div>
 <button class="primary" id="add"><svg><use href="#plus"/></svg>Adicionar frase</button></div>
 <div class="search" role="search"><button class="searchbutton" id="searchbutton" title="Buscar frases" aria-label="Buscar frases"><svg><use href="#search"/></svg></button><input id="query" type="search" placeholder="Buscar por palavra ou frase..." aria-label="Buscar frases" autocomplete="off"><button class="clear" id="clear" title="Limpar busca" aria-label="Limpar busca" hidden><svg><use href="#close"/></svg></button></div>
+<div class="transfer" aria-label="Transferir frases">
+<button type="button" id="export"><svg aria-hidden="true"><use href="#download"/></svg>Exportar frases</button>
+<button type="button" id="import"><svg aria-hidden="true"><use href="#upload"/></svg>Importar frases</button>
+<input id="importfile" type="file" accept=".json,application/json" hidden>
+<span class="transfer-hint">Leve sua coleção para outro computador.</span>
+</div>
 <div class="sectionhead"><h2 id="listtitle">Todas as frases</h2><span class="count" id="count" aria-live="polite"></span></div>
 <div class="list" id="list"></div>
 <p id="orderstatus" role="status" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></p>
@@ -120,6 +134,10 @@ dialog{background:#17212e;color:#e7edf7}
 <label for="text">Sua frase</label><textarea id="text" placeholder="Escreva sua frase aqui..." required></textarea><p id="error" class="error" hidden>Escreva uma frase antes de salvar.</p>
 <div class="dialogactions"><button type="button" class="danger" id="delete" hidden>Excluir</button><button type="button" class="secondary" id="cancel">Cancelar</button><button class="primary" type="submit">Salvar frase</button></div></form></dialog>
 <dialog id="confirmdialog" aria-labelledby="confirmtitle"><div class="dialoghead"><h2 id="confirmtitle">Deseja realmente excluir essa frase?</h2></div><p class="confirmtext">A frase será removida da sua lista.</p><div class="dialogactions"><button class="secondary" id="keep">Cancelar</button><button class="danger" id="confirmdelete">Excluir frase</button></div></dialog>
+<dialog id="importdialog" aria-labelledby="importtitle"><div class="dialoghead"><h2 id="importtitle">Importar coleção</h2></div>
+<p class="confirmtext" id="importsummary"></p>
+<p class="confirmtext">Você pode adicionar as frases à lista atual ou substituir toda a lista.</p>
+<div class="dialogactions"><button class="secondary" id="importcancel">Cancelar</button><button class="danger" id="importreplace">Substituir</button><button class="primary" id="importmerge">Adicionar</button></div></dialog>
 <div class="toast" id="toast" role="status" hidden></div>
 <script defer src="/frasepronta/app.js"></script>
 </body>
